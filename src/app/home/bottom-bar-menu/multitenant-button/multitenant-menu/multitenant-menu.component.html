@@ -27,12 +27,21 @@
             (ngModelChange)="selectList(list)"
           />
           <label [for]="'list-' + list.id">{{ list.name }}</label>
+          @if (list.isAdmin) {
+            <p-button
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-cog"
+              [ariaLabel]="'Gestionar ' + list.name"
+              (onClick)="open(list, 'manage')"
+            />
+          }
           <p-button
             [text]="true"
             [rounded]="true"
             icon="pi pi-share-alt"
             [ariaLabel]="'Compartir ' + list.name"
-            (onClick)="share(list)"
+            (onClick)="open(list, 'share')"
           />
           <p-button
             [text]="true"
@@ -68,7 +77,10 @@
     </div>
   }
   @case ('share') {
-    <app-share-list [list]="sharing!" />
+    <app-share-list [list]="opened!" />
+  }
+  @case ('manage') {
+    <app-manage-list [list]="opened!" />
   }
   @default {
     <app-list-form [mode]="view" (done)="done.emit()" />

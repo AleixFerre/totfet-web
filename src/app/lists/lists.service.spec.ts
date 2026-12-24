@@ -94,6 +94,52 @@ describe('ListsService', () => {
     expect(lists.selected).toEqual(casa);
   });
 
+  it('renames a list without reloading its items', () => {
+    lists.load();
+    backend.expectOne(LISTS).flush([{ ...casa }, { ...feina }]);
+    const emitted = vi.fn();
+    lists.selectedChanges.subscribe(emitted);
+
+    lists.update(casa, { name: 'zoo' }).subscribe();
+    const put = backend.expectOne({ method: 'PUT', url: `${url}/lists/1` });
+    expect(put.request.body).toEqual({ name: 'zoo' });
+    put.flush({ id: 1, name: 'zoo', isAdmin: true });
+
+    expect(lists.lists?.map((l) => l.name)).toEqual(['feina', 'zoo']);
+    expect(lists.selected?.name).toBe('zoo');
+    expect(emitted).toHaveBeenCalledTimes(1);
+  });
+
+  it('remembers the new password of a list only if it was accepted', () => {
+    lists.update(casa, { password: 'secret-2' }).subscribe({ error: () => {} });
+    backend
+      .expectOne(`${url}/lists/1`)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    expect(listPasswords.get(1)).toBeUndefined();
+
+    lists.update(casa, { password: 'secret-2' }).subscribe();
+    backend.expectOne(`${url}/lists/1`).flush({ ...casa, isAdmin: true });
+    expect(listPasswords.get(1)).toBe('secret-2');
+  });
+
+  it('ignores the answers to an admin that arrive after logging out', () => {
+    const next = vi.fn();
+    lists.update(casa, { password: 'secret-2' }).subscribe(next);
+    lists.members(casa).subscribe(next);
+    lists.removeMember(casa, { id: 5, name: 'pau', isAdmin: false }).subscribe(next);
+    const late = [
+      backend.expectOne(`${url}/lists/1`),
+      backend.expectOne(`${url}/lists/1/members`),
+      backend.expectOne({ method: 'DELETE', url: `${url}/lists/1/members/5` }),
+    ];
+
+    TestBed.inject(SessionService).logOut();
+
+    expect(late.every((request) => request.cancelled)).toBe(true);
+    expect(next).not.toHaveBeenCalled();
+    expect(listPasswords.get(1)).toBeUndefined();
+  });
+
   it('forgets everything when the user logs out', () => {
     lists.load();
     backend.expectOne(LISTS).flush([casa]);

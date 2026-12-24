@@ -14,11 +14,12 @@ import { filter, switchMap } from 'rxjs';
 import { SessionService } from '../../../../auth/session.service';
 import { ListFormComponent } from '../../../../lists/list-form/list-form.component';
 import { ListsService } from '../../../../lists/lists.service';
+import { ManageListComponent } from '../../../../lists/manage-list/manage-list.component';
 import { ShareListComponent } from '../../../../lists/share-list/share-list.component';
 import { List } from '../../../../shared/list.model';
 import { LeaveListComponent } from '../../../../shared/popup/leave-list/leave-list.component';
 
-type View = 'lists' | 'create' | 'join' | 'share';
+type View = 'lists' | 'create' | 'join' | 'share' | 'manage';
 
 @Component({
     selector: 'app-multitenant-menu',
@@ -27,6 +28,7 @@ type View = 'lists' | 'create' | 'join' | 'share';
         FormsModule,
         ButtonModule,
         ListFormComponent,
+        ManageListComponent,
         ShareListComponent,
     ],
     providers: [DialogService],
@@ -39,8 +41,8 @@ export class MultitenantMenuComponent {
   @Output() done = new EventEmitter<void>();
 
   view: View = 'lists';
-  /** The list in the share view. */
-  sharing?: List;
+  /** The list in the share and manage views. */
+  opened?: List;
 
   constructor(
     public lists: ListsService,
@@ -57,7 +59,9 @@ export class MultitenantMenuComponent {
       case 'join':
         return 'Unir-me a una llista';
       case 'share':
-        return `Compartir "${this.sharing?.name}"`;
+        return `Compartir "${this.opened?.name}"`;
+      case 'manage':
+        return 'Gestionar la llista';
       default:
         return 'Llistes';
     }
@@ -68,9 +72,9 @@ export class MultitenantMenuComponent {
     this.done.emit();
   }
 
-  share(list: List) {
-    this.sharing = list;
-    this.view = 'share';
+  open(list: List, view: 'share' | 'manage') {
+    this.opened = list;
+    this.view = view;
   }
 
   leave(list: List) {
