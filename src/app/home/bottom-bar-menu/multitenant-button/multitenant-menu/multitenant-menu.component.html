@@ -59,6 +59,18 @@
       <p-button label="Crear" icon="pi pi-plus" fluid (onClick)="view = 'create'" />
     </div>
 
+    @if (notifications.isSupported) {
+      <div class="notifications">
+        <label for="notifications"><i class="pi pi-bell"></i> Notificacions</label>
+        <p-toggleswitch
+          inputId="notifications"
+          [ngModel]="notifications.isOn()"
+          [disabled]="notifications.isBusy()"
+          (onChange)="setNotifications($event.checked)"
+        />
+      </div>
+    }
+
     <div class="session">
       <span class="user"><i class="pi pi-user"></i> {{ session.user?.name }}</span>
       <p-button

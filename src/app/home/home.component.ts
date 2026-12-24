@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { ProgressBarModule } from '@openng/optimus-ui/progressbar';
 import { TabsModule } from '@openng/optimus-ui/tabs';
@@ -37,10 +38,18 @@ export class HomeComponent {
   constructor(
     public itemsService: ItemsListService,
     public lists: ListsService,
-    private liveUpdates: LiveUpdatesService
+    private liveUpdates: LiveUpdatesService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
+    // Opened from a notification.
+    const listId = Number(this.route.snapshot.queryParamMap.get('list'));
+    if (listId) {
+      this.lists.selectOnLoad(listId);
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    }
     this.itemsService.refreshItems();
     this.liveUpdates.start();
   }

@@ -64,6 +64,11 @@ export class ListsService {
     this._selected.next(list);
   }
 
+  /** Shows this list the next time they are loaded, if the user is still in it. */
+  public selectOnLoad(id: number): void {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.SELECTED_LIST, String(id));
+  }
+
   public create(name: string): Observable<List> {
     return this.http
       .post<List>(
