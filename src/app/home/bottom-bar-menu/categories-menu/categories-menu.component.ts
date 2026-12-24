@@ -7,6 +7,7 @@ import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { filter, switchMap } from 'rxjs';
+import { IconComponent } from '../../../shared/icon/icon.component';
 import { DeleteItemComponent } from '../../../shared/popup/delete-item/delete-item.component';
 import {
   CATEGORY_NAME_MAX_LENGTH,
@@ -22,6 +23,7 @@ import { ItemsListService } from '../../items-list/items-list.service';
         ButtonModule,
         InputTextModule,
         ToggleSwitchModule,
+        IconComponent,
     ],
     providers: [DialogService],
     templateUrl: './categories-menu.component.html',
@@ -34,9 +36,11 @@ export class CategoriesMenuComponent {
   grouped = this.itemsService.grouped;
 
   newName = '';
-  /** The category being renamed, if any. */
+  newIcon: string | null = null;
+  /** The category being edited, if any. */
   editingId?: number;
   editingName = '';
+  editingIcon: string | null = null;
 
   constructor(
     private itemsService: ItemsListService,
@@ -52,8 +56,9 @@ export class CategoriesMenuComponent {
     const name = this.newName.trim();
     if (!name || !this.checkAvailable(name)) return;
 
-    this.itemsService.addCategory(name).subscribe(() => {
+    this.itemsService.addCategory(name, this.newIcon).subscribe(() => {
       this.newName = '';
+      this.newIcon = null;
       this.success('Categoria afegida correctament');
     });
   }
@@ -61,17 +66,19 @@ export class CategoriesMenuComponent {
   startEditing(category: Category) {
     this.editingId = category.id;
     this.editingName = category.name;
+    this.editingIcon = category.icon ?? null;
   }
 
-  rename(category: Category) {
+  save(category: Category) {
     const name = this.editingName.trim();
-    if (name === category.name) {
+    const icon = this.editingIcon;
+    if (name === category.name && icon === (category.icon ?? null)) {
       this.editingId = undefined;
       return;
     }
     if (!name || !this.checkAvailable(name, category.id)) return;
 
-    this.itemsService.renameCategory(category.id, name).subscribe(() => {
+    this.itemsService.updateCategory(category.id, name, icon).subscribe(() => {
       this.editingId = undefined;
       this.success('Categoria actualitzada correctament');
     });
@@ -90,6 +97,36 @@ export class CategoriesMenuComponent {
         switchMap(() => this.itemsService.removeCategory(category.id))
       )
       .subscribe(() => this.success(`${category.name} esborrada correctament`));
+  }
+
+  pickNewIcon() {
+    this.pickIcon(this.newIcon, (icon) => (this.newIcon = icon));
+  }
+
+  pickEditingIcon() {
+    this.pickIcon(this.editingIcon, (icon) => (this.editingIcon = icon));
+  }
+
+  private async pickIcon(
+    current: string | null,
+    pick: (icon: string | null) => void
+  ) {
+    const { IconPickerComponent } = await import(
+      './icon-picker/icon-picker.component'
+    );
+    this.dialogService
+      .open(IconPickerComponent, {
+        header: 'Tria una icona',
+        data: current,
+        modal: true,
+        dismissableMask: true,
+        // Leaves room for the keyboard of a phone.
+        position: 'top',
+        width: '24rem',
+      })
+      // Nothing is picked when the dialog is dismissed.
+      ?.onClose.pipe(filter((icon) => icon !== undefined))
+      .subscribe(pick);
   }
 
   private checkAvailable(name: string, exceptId?: number): boolean {

@@ -4,13 +4,14 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { Observable } from 'rxjs';
 import { CardComponent } from '../../shared/card/card.component';
 import { CardAction } from '../../shared/card/card.model';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { ItemGroup } from './category.model';
 import { ItemsListService } from './items-list.service';
 import { Item } from './items.model';
 
 @Component({
     selector: 'app-items-list',
-    imports: [AsyncPipe, CardComponent],
+    imports: [AsyncPipe, CardComponent, IconComponent],
     templateUrl: './items-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './items-list.component.scss'

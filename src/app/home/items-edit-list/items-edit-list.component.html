@@ -3,7 +3,12 @@
 
   @for (group of openGroups | async; track group.id) {
     @if (group.title) {
-      <h4 class="group-title">{{ group.title }} ({{ group.items.length }})</h4>
+      <h4 class="group-title">
+        @if (group.icon) {
+          <app-icon [name]="group.icon" />
+        }
+        {{ group.title }} ({{ group.items.length }})
+      </h4>
     }
     @for (item of group.items; track item.id) {
       <app-card [item]="item" [actions]="CardActions" (onClick)="manageItemClicked(item, $event)"></app-card>

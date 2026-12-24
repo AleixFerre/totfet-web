@@ -19,6 +19,8 @@
     "@angular/platform-browser": "^22.1.6",
     "@angular/router": "^22.1.6",
     "@angular/service-worker": "^22.1.6",
+    "@fontsource/material-symbols-outlined": "^5.3.13",
+    "@material-symbols/metadata": "^0.51.0",
     "@openng/icons": "^1.0.0",
     "@openng/optimus-ui": "^2.0.0-rc.0",
     "@openng/optimus-ui-themes": "^2.0.0-rc.0",

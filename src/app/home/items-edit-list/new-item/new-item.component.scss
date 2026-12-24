@@ -17,6 +17,14 @@ h3 {
   margin-bottom: 0.5rem;
 }
 
+// Long names wrap instead of making the options wider than the screen.
+.category {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: normal;
+}
+
 // Replaces Material's form-field subscript row (mat-error + mat-hint).
 .subscript {
   display: flex;

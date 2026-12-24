@@ -1,0 +1,39 @@
+<input
+  pInputText
+  type="search"
+  placeholder="En anglès: egg, cake…"
+  aria-label="Cerca una icona pel nom en anglès"
+  autocapitalize="off"
+  fluid
+  [ngModel]="search()"
+  (ngModelChange)="setSearch($event)"
+/>
+
+@if (rows().length > 0) {
+  <cdk-virtual-scroll-viewport itemSize="48">
+    <div class="row" *cdkVirtualFor="let row of rows()">
+      @for (name of row; track name) {
+        <button
+          type="button"
+          [class.current]="name === current"
+          [title]="name"
+          [attr.aria-label]="name"
+          (click)="ref.close(name)"
+        >
+          <app-icon [name]="name" />
+        </button>
+      }
+    </div>
+  </cdk-virtual-scroll-viewport>
+} @else {
+  <p class="label">No s'ha trobat cap icona. Els noms són en anglès.</p>
+}
+
+@if (current) {
+  <p-button
+    [text]="true"
+    severity="secondary"
+    label="Treure la icona"
+    (onClick)="ref.close(null)"
+  />
+}

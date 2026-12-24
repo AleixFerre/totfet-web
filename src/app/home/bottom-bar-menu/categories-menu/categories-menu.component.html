@@ -13,13 +13,21 @@
   @for (category of categories | async; track category.id) {
     <div class="row">
       @if (editingId === category.id) {
+        <p-button
+          [text]="true"
+          severity="secondary"
+          ariaLabel="Triar la icona"
+          (onClick)="pickEditingIcon()"
+        >
+          <app-icon [name]="editingIcon ?? 'add_reaction'" />
+        </p-button>
         <input
           pInputText
           class="name"
           aria-label="Nom de la categoria"
           [maxlength]="maxLength"
           [(ngModel)]="editingName"
-          (keydown.enter)="rename(category)"
+          (keydown.enter)="save(category)"
         />
         <p-button
           [text]="true"
@@ -27,7 +35,7 @@
           icon="pi pi-check"
           ariaLabel="Guardar"
           [disabled]="!editingName.trim()"
-          (onClick)="rename(category)"
+          (onClick)="save(category)"
         />
         <p-button
           [text]="true"
@@ -38,6 +46,7 @@
           (onClick)="editingId = undefined"
         />
       } @else {
+        <app-icon [name]="category.icon" />
         <span class="name">{{ category.name }}</span>
         <p-button
           [text]="true"
@@ -63,6 +72,14 @@
 </div>
 
 <div class="row">
+  <p-button
+    [text]="true"
+    severity="secondary"
+    ariaLabel="Triar la icona"
+    (onClick)="pickNewIcon()"
+  >
+    <app-icon [name]="newIcon ?? 'add_reaction'" />
+  </p-button>
   <input
     pInputText
     class="name"

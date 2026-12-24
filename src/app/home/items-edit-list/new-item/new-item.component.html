@@ -81,7 +81,21 @@
         emptyMessage="Encara no hi ha cap categoria"
         appendTo="body"
         fluid
-      />
+      >
+        <ng-template pTemplate="item" let-category>
+          <span class="category">
+            <app-icon [name]="category.icon" />{{ category.name }}
+          </span>
+        </ng-template>
+        <ng-template pTemplate="selectedItem" let-category>
+          <span class="category">
+            @if (category.icon) {
+              <app-icon [name]="category.icon" />
+            }
+            {{ category.name }}
+          </span>
+        </ng-template>
+      </p-select>
       <label for="category">Categoria</label>
     </p-floatlabel>
   </div>

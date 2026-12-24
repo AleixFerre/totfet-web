@@ -9,6 +9,7 @@ import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { filter, switchMap } from 'rxjs';
 import { CardComponent } from '../../shared/card/card.component';
 import { CardAction } from '../../shared/card/card.model';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { DeleteClosedComponent } from '../../shared/popup/delete-closed/delete-closed.component';
 import { DeleteItemComponent } from '../../shared/popup/delete-item/delete-item.component';
 import { ItemsListService } from '../items-list/items-list.service';
@@ -24,6 +25,7 @@ import { NewItemComponent } from './new-item/new-item.component';
         ButtonModule,
         TooltipModule,
         CardComponent,
+        IconComponent,
         NewItemComponent,
     ],
     providers: [DialogService],
