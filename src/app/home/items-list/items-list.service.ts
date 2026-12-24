@@ -7,6 +7,8 @@ import {
   Subscription,
   catchError,
   combineLatest,
+  defer,
+  finalize,
   forkJoin,
   map,
   of,
@@ -15,6 +17,7 @@ import {
 } from 'rxjs';
 import { ListsService } from '../../lists/lists.service';
 import { LOCAL_STORAGE_KEYS, url } from '../../shared/globals';
+import { handlesErrors } from '../../shared/http-errors';
 import { List } from '../../shared/list.model';
 import {
   Category,
@@ -70,6 +73,9 @@ export class ItemsListService {
   /** Changes whenever another list is shown, even when coming back to one. */
   private listVersion = 0;
   private loading?: Subscription;
+  private reloading?: Subscription;
+  private changesOnTheWay = 0;
+  private mustReload = false;
 
   public get isLoading(): boolean {
     return this.isBusy || this.lists.isLoading;
@@ -105,6 +111,7 @@ export class ItemsListService {
   private showList(list: List | undefined): void {
     // An answer still on its way could belong to the previous list.
     this.loading?.unsubscribe();
+    this.reloading?.unsubscribe();
 
     if (list?.id !== this.listId) {
       this.listId = list?.id;
@@ -134,6 +141,50 @@ export class ItemsListService {
   }
 
   /**
+   * Loads the selected list again without showing it. It waits for the changes
+   * being saved: an answer from before them would undo them on screen.
+   */
+  public reloadContents(): void {
+    if (this.changesOnTheWay > 0) {
+      this.mustReload = true;
+      return;
+    }
+    this.mustReload = false;
+    this.reloading?.unsubscribe();
+    if (this.listId === undefined) return;
+
+    const context = handlesErrors();
+    this.reloading = forkJoin({
+      items: this.http.get<Item[]>(`${url}/items`, { context }),
+      categories: this.http.get<Category[]>(`${url}/categories`, { context }),
+    }).subscribe({
+      next: ({ items, categories }) => {
+        this._categories.next(sortCategories(categories));
+        this._items.next(items);
+      },
+      // What is on screen stays. The next change will try again.
+      error: () => {},
+    });
+  }
+
+  /** Every request that changes the list goes through here: see reloadContents. */
+  private saveChange<T>(request: Observable<T>): Observable<T> {
+    return defer(() => {
+      this.changesOnTheWay++;
+      if (this.reloading && !this.reloading.closed) {
+        this.reloading.unsubscribe();
+        this.mustReload = true;
+      }
+      return request.pipe(
+        finalize(() => {
+          this.changesOnTheWay--;
+          if (this.mustReload) this.reloadContents();
+        }),
+      );
+    });
+  }
+
+  /**
    * Applies the result of a change unless another list has been shown since the
    * request was made. The request itself is not cancelled, so it isn't lost.
    */
@@ -158,7 +209,7 @@ export class ItemsListService {
   }
 
   public addCategory(name: string, icon: string | null = null): Observable<Category> {
-    return this.http.post<Category>(`${url}/categories`, { name, icon }).pipe(
+    return this.saveChange(this.http.post<Category>(`${url}/categories`, { name, icon })).pipe(
       this.applyToSameList((category) => {
         this._categories.next(
           sortCategories([...this._categories.value, category]),
@@ -168,7 +219,7 @@ export class ItemsListService {
   }
 
   public updateCategory(id: number, name: string, icon: string | null): Observable<Category> {
-    return this.http.put<Category>(`${url}/categories`, { id, name, icon }).pipe(
+    return this.saveChange(this.http.put<Category>(`${url}/categories`, { id, name, icon })).pipe(
       this.applyToSameList((category) => {
         this._categories.next(
           sortCategories(
@@ -181,7 +232,7 @@ export class ItemsListService {
 
   /** The items in the category are kept, without one. */
   public removeCategory(id: number): Observable<void> {
-    return this.http.delete<void>(`${url}/categories/${id}`).pipe(
+    return this.saveChange(this.http.delete<void>(`${url}/categories/${id}`)).pipe(
       this.applyToSameList(() => {
         this._categories.next(
           this._categories.value.filter((c) => c.id !== id),
@@ -201,7 +252,7 @@ export class ItemsListService {
     const itemFound = this._items.value.find((i) => i.name === item.name);
 
     if (!itemFound) {
-      return this.http.post<Item>(`${url}/items`, item).pipe(
+      return this.saveChange(this.http.post<Item>(`${url}/items`, item)).pipe(
         this.applyToSameList((newItem) => {
           this._items.next([...this._items.value, newItem]);
           this.isBusy = false;
@@ -225,7 +276,7 @@ export class ItemsListService {
 
   public editItem(item: Partial<Item>): Observable<Item> {
     this.isBusy = true;
-    return this.http.put<Item>(`${url}/items`, item).pipe(
+    return this.saveChange(this.http.put<Item>(`${url}/items`, item)).pipe(
       this.applyToSameList((newItem) => {
         const list = [...this._items.value];
         const index = list.findIndex((i) => i.id === item.id);
@@ -238,7 +289,7 @@ export class ItemsListService {
 
   public removeClosed(): Observable<void> {
     this.isBusy = true;
-    return this.http.delete<void>(`${url}/items/closed`).pipe(
+    return this.saveChange(this.http.delete<void>(`${url}/items/closed`)).pipe(
       this.applyToSameList(() => {
         this._items.next(this._items.value.filter((i) => !i.closed));
         this.isBusy = false;
@@ -248,7 +299,7 @@ export class ItemsListService {
 
   public removeItem(item: Item): Observable<void> {
     this.isBusy = true;
-    return this.http.delete<void>(`${url}/items/${item.id}`).pipe(
+    return this.saveChange(this.http.delete<void>(`${url}/items/${item.id}`)).pipe(
       this.applyToSameList(() => {
         const list = [...this._items.value];
         const index = list.findIndex((i) => i.id === item.id);
@@ -264,7 +315,7 @@ export class ItemsListService {
       return throwError(() => new Error(`No such item: ${itemId}`));
     }
 
-    return this.http.post<void>(`${url}/items/close`, { id: itemId }).pipe(
+    return this.saveChange(this.http.post<void>(`${url}/items/close`, { id: itemId })).pipe(
       catchError((err) => {
         // Re-resolve the item instead of re-emitting the snapshot taken before
         // the request: a refresh or an add that landed in between would

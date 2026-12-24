@@ -13,6 +13,13 @@ export const CardActionIcons: Record<CardAction, string> = {
   [CardAction.Delete]: 'pi pi-trash'
 }
 
+/** Read by screen readers, followed by the name of the item. */
+export const CardActionLabels: Record<CardAction, string> = {
+  [CardAction.ShoppingCart]: 'Comprar',
+  [CardAction.Edit]: 'Editar',
+  [CardAction.Delete]: 'Esborrar'
+}
+
 /**
  * Button severities, replacing Material's `color` input. The old values were
  * `default` (which Material ignored, so the icon inherited the text colour) and

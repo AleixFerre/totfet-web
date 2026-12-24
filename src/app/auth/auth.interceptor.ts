@@ -8,7 +8,7 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { ListsService } from '../lists/lists.service';
-import { url } from '../shared/globals';
+import { CLIENT_ID, url } from '../shared/globals';
 import { HANDLES_ERRORS, errorMessage } from '../shared/http-errors';
 import { loginUrl } from './auth.guard';
 import { SessionService } from './session.service';
@@ -62,7 +62,10 @@ function authenticate(
 ): HttpRequest<unknown> {
   if (!token) return req;
 
-  const setHeaders: Record<string, string> = { Authorization: `Bearer ${token}` };
+  const setHeaders: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    'X-Client-Id': CLIENT_ID,
+  };
   if (listId !== undefined && !ACCOUNT_ROUTES.test(req.url.slice(url.length))) {
     setHeaders['X-List-Id'] = String(listId);
   }

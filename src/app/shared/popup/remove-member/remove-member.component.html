@@ -1,0 +1,14 @@
+<p>
+  Si sap la contrasenya de la llista, <b>podrà tornar a entrar-hi</b>. Per
+  evitar-ho, canvia-la després.
+</p>
+
+<div class="actions">
+  <p-button label="No, gràcies" [text]="true" (onClick)="onNoClick()" />
+  <p-button
+    label="Treure de la llista"
+    [text]="true"
+    severity="danger"
+    (onClick)="onYesClick()"
+  />
+</div>

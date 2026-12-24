@@ -70,6 +70,7 @@ export class NewItemComponent implements OnInit {
       Validators.required,
       Validators.min(1),
       Validators.max(100),
+      Validators.pattern(/^\d+$/),
     ]),
     categoryId: new FormControl<number | null>(null),
     closed: new FormControl<boolean>(false),

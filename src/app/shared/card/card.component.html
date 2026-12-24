@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card" [class.actions-on-focus]="actionsOnFocus">
   <span class="amount">{{ item.amount }}</span>
   <span class="name">{{ item.name }}</span>
   @for (action of actions; track action) {
@@ -7,6 +7,7 @@
       [rounded]="true"
       [icon]="CardActionIcons[action]"
       [severity]="CardActionSeverities[action]"
+      [ariaLabel]="CardActionLabels[action] + ' ' + item.name"
       (onClick)="onClick.next(action)"
     />
   }

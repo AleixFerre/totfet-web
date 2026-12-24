@@ -1,0 +1,44 @@
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--p-content-border-radius);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  // The browser keeps the vertical scroll and leaves the slides to us.
+  touch-action: pan-y pinch-zoom;
+}
+
+.behind {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border-radius: inherit;
+  color: var(--p-text-muted-color);
+  font-weight: 600;
+  transition: background-color var(--p-transition-duration),
+    color var(--p-transition-duration);
+
+  &.left {
+    justify-content: flex-end;
+  }
+
+  // Letting go now marks it as bought.
+  &.done {
+    background-color: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+  }
+}
+
+.content {
+  position: relative;
+  height: 100%;
+
+  &:not(.sliding) {
+    transition: translate 150ms ease-out;
+  }
+}

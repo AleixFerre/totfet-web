@@ -1,4 +1,7 @@
 @if (groups | async; as groups) {
+  @if (showSwipeHint && groups.length > 0) {
+    <p class="label">Llisca un producte cap a un costat per marcar-lo com a comprat</p>
+  }
   @for (group of groups; track group.id) {
     @if (group.title) {
       <h4 class="group-title">
@@ -9,7 +12,9 @@
       </h4>
     }
     @for (item of group.items; track item.id) {
-      <app-card [item]="item" [actions]="CardActions" (onClick)="manageClicked(item, $event)"></app-card>
+      <app-swipe (swiped)="manageClicked(item, CardAction.ShoppingCart)">
+        <app-card [item]="item" [actions]="CardActions" [actionsOnFocus]="true" (onClick)="manageClicked(item, $event)"></app-card>
+      </app-swipe>
     }
   } @empty {
     <p class="label">No hi ha res per comprar</p>
