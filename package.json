@@ -6,8 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "deploy": "ng deploy --base-href=https://totfet.aleixferre.com/ --cname=totfet.aleixferre.com"
+    "test": "ng test"
   },
   "private": true,
   "dependencies": {
@@ -22,7 +21,6 @@
     "@openng/icons": "^1.0.0",
     "@openng/optimus-ui": "^2.0.0-rc.0",
     "@openng/optimus-ui-themes": "^2.0.0-rc.0",
-    "angular-cli-ghpages": "^3.1.0",
     "qr": "^0.7.2",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1",

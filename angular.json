@@ -92,9 +92,6 @@
             "runner": "vitest",
             "buildTarget": "totfet-web:build:development"
           }
-        },
-        "deploy": {
-          "builder": "angular-cli-ghpages:deploy"
         }
       }
     }
