@@ -42,6 +42,7 @@
         id="amount"
         formControlName="amount"
         type="number"
+        inputmode="numeric"
         min="1"
         max="100"
         required
@@ -62,6 +63,10 @@
       } @else if (amount.hasError('max')) {
         <p-message severity="error" variant="simple" size="small">
           La <b>quantitat</b> ha de ser menor de 100
+        </p-message>
+      } @else if (amount.hasError('pattern')) {
+        <p-message severity="error" variant="simple" size="small">
+          La <b>quantitat</b> no pot tenir decimals
         </p-message>
       }
     }
