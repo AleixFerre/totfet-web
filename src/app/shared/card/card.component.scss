@@ -75,4 +75,12 @@
     overflow-wrap: anywhere;
     font-weight: 500;
   }
+
+  // Clipped rather than hidden, so that the keyboard and screen readers still
+  // get to it but a tap doesn't. It keeps its height, so that the card doesn't
+  // grow on focus.
+  &.actions-on-focus p-button:not(:focus-within) {
+    width: 0;
+    clip-path: inset(50%);
+  }
 }

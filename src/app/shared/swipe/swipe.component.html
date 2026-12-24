@@ -1,0 +1,11 @@
+<div class="behind" [class.left]="offset() < 0" [class.done]="done()" aria-hidden="true">
+  <i class="pi pi-check"></i>
+  Comprat
+</div>
+<div
+  class="content"
+  [class.sliding]="sliding()"
+  [style.translate]="leaving() ? (offset() < 0 ? '-100%' : '100%') : offset() + 'px'"
+>
+  <ng-content />
+</div>
