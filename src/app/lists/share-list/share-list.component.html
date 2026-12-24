@@ -14,12 +14,40 @@
   L'enllaç no porta la contrasenya. Dona-la a part a qui convidis.
 </p-message>
 
+@if (password !== undefined) {
+  <div class="password">
+    <span class="label">Contrasenya:</span>
+    <span class="value" [class.hidden]="!isPasswordVisible">{{
+      isPasswordVisible ? password : '••••••••'
+    }}</span>
+    <p-button
+      [icon]="isPasswordVisible ? 'pi pi-eye-slash' : 'pi pi-eye'"
+      [text]="true"
+      [ariaLabel]="
+        isPasswordVisible ? 'Amagar la contrasenya' : 'Mostrar la contrasenya'
+      "
+      (onClick)="isPasswordVisible = !isPasswordVisible"
+    />
+    <p-button
+      icon="pi pi-copy"
+      [text]="true"
+      ariaLabel="Copiar la contrasenya"
+      (onClick)="copy(password, 'Contrasenya copiada')"
+    />
+  </div>
+} @else {
+  <p class="no-password">
+    Aquest dispositiu no té guardada la contrasenya. Si la saps, prem "Unir-me"
+    i torna a entrar a la llista perquè la recordi.
+  </p>
+}
+
 <div class="actions">
   <p-button
     label="Copiar l'enllaç"
     icon="pi pi-copy"
     [outlined]="canShare"
-    (onClick)="copy()"
+    (onClick)="copy(link, 'Enllaç copiat')"
   />
   @if (canShare) {
     <p-button label="Compartir" icon="pi pi-share-alt" (onClick)="share()" />

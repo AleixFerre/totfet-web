@@ -6,6 +6,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { SessionService } from '../auth/session.service';
 import { url } from '../shared/globals';
+import { listPasswords } from './list-passwords';
 import { ListsService } from './lists.service';
 
 const casa = { id: 1, name: 'casa' };
@@ -53,6 +54,32 @@ describe('ListsService', () => {
     expect(old.cancelled).toBe(true);
     backend.expectOne(LISTS).flush([casa, feina]);
     expect(lists.selected).toEqual(feina);
+  });
+
+  it('remembers the password of a list until leaving it', () => {
+    lists.create('feina', 'secret-1').subscribe();
+    backend.expectOne(`${url}/lists`).flush(feina);
+    expect(listPasswords.get(2)).toBe('secret-1');
+
+    lists.leave(feina).subscribe();
+    backend.expectOne(`${url}/lists/2/membership`).flush(null);
+    expect(listPasswords.get(2)).toBeUndefined();
+  });
+
+  it('does not remember a password that was rejected', () => {
+    lists.join({ id: 2 }, 'wrong').subscribe({ error: () => {} });
+    backend
+      .expectOne(`${url}/lists/join`)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    expect(listPasswords.get(2)).toBeUndefined();
+  });
+
+  it('forgets every password on logout', () => {
+    lists.join({ id: 2 }, 'secret-1').subscribe();
+    backend.expectOne(`${url}/lists/join`).flush(feina);
+
+    TestBed.inject(SessionService).logOut();
+    expect(localStorage.getItem('list-passwords')).toBeNull();
   });
 
   it('selects another list after leaving the selected one', () => {

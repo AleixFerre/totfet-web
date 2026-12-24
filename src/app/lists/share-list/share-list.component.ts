@@ -10,6 +10,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { encodeQR } from 'qr';
 import { List } from '../../shared/list.model';
 import { invitationUrl } from '../invitation';
+import { listPasswords } from '../list-passwords';
 
 @Component({
     selector: 'app-share-list',
@@ -22,6 +23,9 @@ export class ShareListComponent implements OnInit {
   @Input({ required: true }) list!: List;
 
   link = '';
+  /** Undefined if it wasn't typed on this device. */
+  password?: string;
+  isPasswordVisible = false;
   /** One square of the SVG path per dark module of the code. */
   qrPath = '';
   qrSize = 0;
@@ -32,6 +36,7 @@ export class ShareListComponent implements OnInit {
 
   ngOnInit(): void {
     this.link = invitationUrl(this.list);
+    this.password = listPasswords.get(this.list.id);
 
     const modules = encodeQR(this.link, 'raw', { border: 4 });
     this.qrSize = modules.length;
@@ -40,18 +45,18 @@ export class ShareListComponent implements OnInit {
       .join('');
   }
 
-  async copy() {
+  async copy(text: string, copied: string) {
     try {
-      await navigator.clipboard.writeText(this.link);
+      await navigator.clipboard.writeText(text);
       this.messageService.add({
         severity: 'success',
-        detail: 'Enllaç copiat',
+        detail: copied,
         life: 3000,
       });
     } catch {
       this.messageService.add({
         severity: 'error',
-        detail: "No s'ha pogut copiar. Selecciona l'enllaç i copia'l a mà.",
+        detail: "No s'ha pogut copiar. Selecciona el text i copia'l a mà.",
         life: 5000,
       });
     }
