@@ -18,7 +18,7 @@ import { SessionService } from './session.service';
  * naming a list the user has left, so sending it to `/lists` would block the
  * very request that finds out.
  */
-const ACCOUNT_ROUTES = /^\/(users|sessions|lists)(\/|$)/;
+const ACCOUNT_ROUTES = /^\/(users|sessions|lists|notifications)(\/|$)/;
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // The token must never reach another server.
