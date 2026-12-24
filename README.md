@@ -2,7 +2,7 @@
 
 PWA en Angular d'una llista de la compra, simple, ràpida i segura.
 
-![shopping cart icon](src/assets/icons/icon-144x144.png)
+<img src="src/assets/icons/icon.svg" alt="TotFet icon" width="144">
 
 ## Credits
 
