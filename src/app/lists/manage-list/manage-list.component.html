@@ -1,0 +1,89 @@
+<form (ngSubmit)="rename()">
+  <div class="input">
+    <p-floatlabel>
+      <input
+        pInputText
+        id="list-name"
+        name="name"
+        type="text"
+        autocomplete="off"
+        fluid
+        [maxlength]="nameMaxLength"
+        [(ngModel)]="name"
+      />
+      <label for="list-name">Nom de la llista</label>
+    </p-floatlabel>
+  </div>
+  @if (renameError) {
+    <p-message severity="error">{{ renameError }}</p-message>
+  }
+  <p-button type="submit" label="Canviar el nom" fluid [loading]="isRenaming" />
+</form>
+
+<section>
+  <h4>Membres</h4>
+  @if (members) {
+    <ul>
+      @for (member of members; track member.id) {
+        <li>
+          <span class="name">{{ member.name }}</span>
+          @if (member.isAdmin) {
+            <span class="admin">Admin</span>
+          } @else {
+            <p-button
+              [text]="true"
+              [rounded]="true"
+              severity="danger"
+              icon="pi pi-user-minus"
+              [ariaLabel]="'Treure ' + member.name"
+              [loading]="removing === member"
+              [disabled]="!!removing"
+              (onClick)="remove(member)"
+            />
+          }
+        </li>
+      }
+    </ul>
+  } @else if (!membersError) {
+    <p-progressbar mode="indeterminate" [style]="{ height: '4px' }" />
+  }
+  @if (membersError) {
+    <p-message severity="error">{{ membersError }}</p-message>
+    @if (!members) {
+      <p-button
+        label="Tornar-ho a provar"
+        [text]="true"
+        (onClick)="loadMembers()"
+      />
+    }
+  }
+  @if (removed) {
+    <p-message severity="warn">
+      Has tret "{{ removed.name }}" de la llista. Si en sap la contrasenya, pot
+      tornar a entrar-hi.
+    </p-message>
+    <p-button
+      label="Canviar la contrasenya"
+      icon="pi pi-key"
+      [outlined]="true"
+      fluid
+      (onClick)="focusPassword()"
+    />
+  }
+</section>
+
+<section>
+  <h4>Contrasenya</h4>
+  <p>
+    Si la canvies, els membres es queden a la llista, però els enllaços i els QR
+    que ja has compartit deixaran de funcionar.
+  </p>
+  <app-credentials-form
+    passwordLabel="Contrasenya nova"
+    [isNewPassword]="true"
+    submitLabel="Desar la contrasenya"
+    [isBusy]="isChangingPassword"
+    [error]="passwordError"
+    (submitted)="changePassword($event.password)"
+  />
+</section>
