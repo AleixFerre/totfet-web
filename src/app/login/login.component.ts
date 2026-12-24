@@ -51,7 +51,11 @@ export class LoginComponent {
       : this.session.logIn(name, password);
 
     request.subscribe({
-      next: () => this.router.navigateByUrl(this.returnUrl),
+      next: () => {
+        const target = this.router.parseUrl(this.returnUrl);
+        target.fragment = this.route.snapshot.fragment;
+        this.router.navigateByUrl(target, { replaceUrl: true });
+      },
       error: (err: HttpErrorResponse) => {
         this.isBusy = false;
         this.error = errorMessage(err, {

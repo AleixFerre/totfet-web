@@ -10,24 +10,10 @@
 
 <p class="link">{{ link }}</p>
 
-<p-message severity="info">
-  L'enllaç no porta la contrasenya. Dona-la a part a qui convidis.
-</p-message>
-
 @if (password !== undefined) {
   <div class="password">
     <span class="label">Contrasenya:</span>
-    <span class="value" [class.hidden]="!isPasswordVisible">{{
-      isPasswordVisible ? password : '••••••••'
-    }}</span>
-    <p-button
-      [icon]="isPasswordVisible ? 'pi pi-eye-slash' : 'pi pi-eye'"
-      [text]="true"
-      [ariaLabel]="
-        isPasswordVisible ? 'Amagar la contrasenya' : 'Mostrar la contrasenya'
-      "
-      (onClick)="isPasswordVisible = !isPasswordVisible"
-    />
+    <span class="value">{{ password }}</span>
     <p-button
       icon="pi pi-copy"
       [text]="true"
@@ -35,11 +21,15 @@
       (onClick)="copy(password, 'Contrasenya copiada')"
     />
   </div>
+
+  <p-message severity="info">
+    Qui tingui l'enllaç o el QR podrà entrar a la llista.
+  </p-message>
 } @else {
-  <p class="no-password">
-    Aquest dispositiu no té guardada la contrasenya. Si la saps, prem "Unir-me"
-    i torna a entrar a la llista perquè la recordi.
-  </p>
+  <p-message severity="info">
+    L'enllaç no porta la contrasenya, perquè aquest dispositiu no la té guardada.
+    Si la saps, prem "Unir-me" i torna a entrar a la llista perquè la recordi.
+  </p-message>
 }
 
 <div class="actions">

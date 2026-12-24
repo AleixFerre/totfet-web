@@ -25,7 +25,6 @@ export class ShareListComponent implements OnInit {
   link = '';
   /** Undefined if it wasn't typed on this device. */
   password?: string;
-  isPasswordVisible = false;
   /** One square of the SVG path per dark module of the code. */
   qrPath = '';
   qrSize = 0;
@@ -35,8 +34,8 @@ export class ShareListComponent implements OnInit {
   constructor(private messageService: MessageService) {}
 
   ngOnInit(): void {
-    this.link = invitationUrl(this.list);
     this.password = listPasswords.get(this.list.id);
+    this.link = invitationUrl(this.list, this.password);
 
     const modules = encodeQR(this.link, 'raw', { border: 4 });
     this.qrSize = modules.length;

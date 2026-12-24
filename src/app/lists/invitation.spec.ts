@@ -9,7 +9,12 @@ const parse = (link: string) =>
 describe('invitation', () => {
   it('survives the trip through the link', () => {
     const list = { id: 12, name: 'Mel & mató #1 + més' };
-    expect(parse(invitationUrl(list, 'https://example.com'))).toEqual(list);
+    expect(parse(invitationUrl(list, 'secret-1', 'https://example.com'))).toEqual(list);
+  });
+
+  it('has no fragment without a password', () => {
+    const list = { id: 12, name: 'casa' };
+    expect(new URL(invitationUrl(list, undefined, 'https://example.com')).hash).toBe('');
   });
 
   it('rejects links without a valid list', () => {

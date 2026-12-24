@@ -27,6 +27,8 @@ export class ListFormComponent {
   @Input({ required: true }) mode!: 'create' | 'join';
   /** The id of the list to join, when it comes from an invitation. */
   @Input() invitedTo?: number;
+  /** The password that came with the invitation, if any. */
+  @Input() password = '';
   @Output() done = new EventEmitter<void>();
 
   isBusy = false;
