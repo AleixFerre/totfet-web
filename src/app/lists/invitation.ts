@@ -9,7 +9,7 @@ export interface Invitation {
 }
 
 /**
- * Like the QR of a Wi-Fi network, it lets in whoever has it. The code goes in
+ * It lets in the first person who uses it. The code goes in
  * the fragment, which browsers don't send to the server that hosts the app.
  */
 export function invitationUrl(

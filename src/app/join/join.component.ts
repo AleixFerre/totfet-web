@@ -58,7 +58,7 @@ export class JoinComponent implements OnInit {
   }
 
   goHome() {
-    // Going back must not show the link again, as it lets anyone in.
+    // Going back must not show the link again, as it only works once.
     this.router.navigate(['/home'], { replaceUrl: true });
   }
 }

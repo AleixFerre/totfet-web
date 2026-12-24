@@ -90,9 +90,10 @@ export class ListsService {
       );
   }
 
-  public invitation(list: List): Observable<Invitation> {
+  /** Each one lets a single person join, for a limited time. */
+  public invite(list: List): Observable<Invitation> {
     return this.http
-      .get<Invitation>(`${url}/lists/${list.id}/invitation`, {
+      .post<Invitation>(`${url}/lists/${list.id}/invitations`, null, {
         context: handlesErrors(),
       })
       .pipe(takeUntil(this.loggedOut));
