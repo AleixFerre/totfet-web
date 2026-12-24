@@ -6,7 +6,14 @@ export const url = USE_PROD
 
 export const LOCAL_STORAGE_KEYS = {
   SELECTED_TAB: 'selected-tab',
-  AUTHORIZATION: 'Authorization',
-  LISTS: 'lists',
+  SESSION: 'session',
+  SELECTED_LIST: 'selected-list',
   GROUP_BY_CATEGORY: 'group-by-category',
 };
+
+/** Held list passwords in plain text before there were accounts. */
+export const OLD_LOCAL_STORAGE_KEYS = ['Authorization', 'lists'];
+
+/** Limits the API sets on new passwords, for both users and lists. */
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 200;

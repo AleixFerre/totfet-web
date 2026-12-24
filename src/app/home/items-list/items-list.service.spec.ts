@@ -1,0 +1,97 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ListsService } from '../../lists/lists.service';
+import { url } from '../../shared/globals';
+import { ItemsListService } from './items-list.service';
+import { Item } from './items.model';
+
+const casa = { id: 1, name: 'casa' };
+const feina = { id: 2, name: 'feina' };
+const ITEMS = { method: 'GET', url: `${url}/items` };
+const CATEGORIES = { method: 'GET', url: `${url}/categories` };
+
+const item = (id: number, name: string): Item => ({
+  id,
+  name,
+  amount: 1,
+  closed: false,
+  list_id: 0,
+  categoryId: null,
+});
+
+describe('ItemsListService', () => {
+  let lists: ListsService;
+  let service: ItemsListService;
+  let backend: HttpTestingController;
+  let items: string[];
+  let categories: string[];
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    lists = TestBed.inject(ListsService);
+    service = TestBed.inject(ItemsListService);
+    backend = TestBed.inject(HttpTestingController);
+    service.items.subscribe((all) => (items = all.map((i) => i.name)));
+    service.categories.subscribe(
+      (all) => (categories = all.map((c) => c.name))
+    );
+  });
+
+  function answer(name: string) {
+    backend.expectOne(ITEMS).flush([item(1, name)]);
+    backend.expectOne(CATEGORIES).flush([{ id: 1, name: `${name}-cat` }]);
+  }
+
+  it('clears the previous list as soon as another is selected', () => {
+    lists.select(casa);
+    answer('pa');
+    expect([items, categories]).toEqual([['pa'], ['pa-cat']]);
+
+    lists.select(feina);
+
+    expect([items, categories]).toEqual([[], []]);
+    expect(service.hasNothingToShow).toBe(true);
+  });
+
+  it('ignores the previous list when it arrives late', () => {
+    lists.select(casa);
+    const lateItems = backend.expectOne(ITEMS);
+    const lateCategories = backend.expectOne(CATEGORIES);
+
+    lists.select(feina);
+    expect([lateItems.cancelled, lateCategories.cancelled]).toEqual([true, true]);
+    answer('paper');
+
+    expect([items, categories]).toEqual([['paper'], ['paper-cat']]);
+  });
+
+  it('ignores changes to the previous list that are confirmed late', () => {
+    lists.select(casa);
+    answer('pa');
+    service.addItem({ name: 'llet', amount: 1 }).subscribe();
+    service.addCategory('Nevera').subscribe();
+    const lateItem = backend.expectOne({ method: 'POST', url: `${url}/items` });
+    const lateCategory = backend.expectOne({
+      method: 'POST',
+      url: `${url}/categories`,
+    });
+
+    lists.select(feina);
+    // Not cancelled: the change was meant to be saved.
+    expect(lateItem.cancelled).toBe(false);
+    lateItem.flush(item(5, 'llet'));
+    lateCategory.flush({ id: 5, name: 'Nevera' });
+
+    expect([items, categories]).toEqual([[], []]);
+    expect(service.isLoading).toBe(true);
+    answer('paper');
+    expect([items, categories]).toEqual([['paper'], ['paper-cat']]);
+  });
+});

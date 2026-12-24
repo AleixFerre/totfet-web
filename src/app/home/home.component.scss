@@ -107,6 +107,11 @@ p-tabpanel:not([hidden]) {
   width: 100%;
 }
 
+.failed {
+  padding: var(--app-gutter);
+  text-align: center;
+}
+
 // Fixed rather than sticky so it survives the tab panels swapping height, and
 // centred on the same column as the content so it doesn't read as a stray
 // full-width toolbar on a desktop.

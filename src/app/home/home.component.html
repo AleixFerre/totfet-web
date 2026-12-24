@@ -1,28 +1,39 @@
 <p class="title">TotFet</p>
 
-<p-tabs [value]="selectedTab" (valueChange)="onChangeTab($event)">
-  <p-tablist>
-    <p-tab value="0">Comprar</p-tab>
-    <p-tab value="1">Editar</p-tab>
-  </p-tablist>
-  <p-tabpanels>
-    <p-tabpanel value="0">
-      @if (itemsService.isLoading) {
-      <p-progressbar class="top" mode="indeterminate" [style]="{ height: '4px' }" />
-      }
-      @if (!itemsService.hasNothingToShow) {
-      <app-items-list></app-items-list>
-      }
-    </p-tabpanel>
-    <p-tabpanel value="1">
-      @if (itemsService.isLoading) {
-      <p-progressbar class="top" mode="indeterminate" [style]="{ height: '4px' }" />
-      }
-      @if (!itemsService.hasNothingToShow) {
-      <app-items-edit-list></app-items-edit-list>
-      }
-    </p-tabpanel>
-  </p-tabpanels>
-</p-tabs>
+@if (lists.lists?.length) {
+  <p-tabs [value]="selectedTab" (valueChange)="onChangeTab($event)">
+    <p-tablist>
+      <p-tab value="0">Comprar</p-tab>
+      <p-tab value="1">Editar</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="0">
+        @if (itemsService.isLoading) {
+        <p-progressbar class="top" mode="indeterminate" [style]="{ height: '4px' }" />
+        }
+        @if (!itemsService.hasNothingToShow) {
+        <app-items-list></app-items-list>
+        }
+      </p-tabpanel>
+      <p-tabpanel value="1">
+        @if (itemsService.isLoading) {
+        <p-progressbar class="top" mode="indeterminate" [style]="{ height: '4px' }" />
+        }
+        @if (!itemsService.hasNothingToShow) {
+        <app-items-edit-list></app-items-edit-list>
+        }
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
 
-<app-bottom-bar-menu class="bottom-bar-menu"></app-bottom-bar-menu>
+  <app-bottom-bar-menu class="bottom-bar-menu"></app-bottom-bar-menu>
+} @else if (lists.lists) {
+  <app-no-lists></app-no-lists>
+} @else if (lists.isLoading) {
+  <p-progressbar mode="indeterminate" [style]="{ height: '4px' }" />
+} @else {
+  <div class="failed">
+    <p>No s'han pogut carregar les teves llistes.</p>
+    <p-button label="Tornar-ho a provar" (onClick)="itemsService.refreshItems()" />
+  </div>
+}

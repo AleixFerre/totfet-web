@@ -2,58 +2,35 @@
   <i class="pi pi-question-circle"></i>
 </a>
 
-<form [formGroup]="formGroup" class="centered">
+<div class="centered">
   <h1 class="title">Tot Fet</h1>
 
-  @let list = formGroup.controls.list;
-  <div class="input">
-    <p-floatlabel>
-      <input
-        pInputText
-        id="list"
-        formControlName="list"
-        type="text"
-        required
-        fluid
-        [invalid]="list.touched && list.invalid"
-      />
-      <label for="list">Nom de la llista</label>
-    </p-floatlabel>
-    <!-- Gated on `touched` because Material's form field only revealed
-         mat-error once the control had been touched or the form submitted. -->
-    @if (list.touched && list.hasError('required')) {
-      <p-message severity="error" variant="simple" size="small">
-        El nom de la llista és obligatori
+  <div class="content">
+    @if (isInvited) {
+      <p-message severity="info">
+        T'han convidat a una llista. Entra o crea un compte per unir-t'hi.
       </p-message>
     }
-  </div>
 
-  @let password = formGroup.controls.password;
-  <div class="input">
-    <p-floatlabel>
-      <input
-        pInputText
-        id="password"
-        formControlName="password"
-        type="password"
-        required
-        fluid
-        [invalid]="password.touched && password.invalid"
-      />
-      <label for="password">Contrasenya</label>
-    </p-floatlabel>
-    @if (password.touched && password.hasError('required')) {
-      <p-message severity="error" variant="simple" size="small">
-        La contrasenya és obligatoria
-      </p-message>
-    }
-  </div>
+    <h2 class="subtitle">{{ isSigningUp ? 'Crear un compte' : 'Entrar' }}</h2>
 
-  <p-button
-    class="submit"
-    label="Iniciar Sessió"
-    fluid
-    [disabled]="formGroup.invalid"
-    (onClick)="sendRequest()"
-  />
-</form>
+    <app-credentials-form
+      nameLabel="Nom d'usuari"
+      nameAutocomplete="username"
+      [passwordAutocomplete]="isSigningUp ? 'new-password' : 'current-password'"
+      [isNewPassword]="isSigningUp"
+      [submitLabel]="isSigningUp ? 'Crear el compte' : 'Entrar'"
+      [isBusy]="isBusy"
+      [error]="error"
+      (submitted)="submit($event)"
+    />
+
+    <p-button
+      [text]="true"
+      fluid
+      [label]="isSigningUp ? 'Ja tinc un compte' : 'Crear un compte nou'"
+      [disabled]="isBusy"
+      (onClick)="toggleSignUp()"
+    />
+  </div>
+</div>

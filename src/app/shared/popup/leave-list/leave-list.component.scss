@@ -7,8 +7,8 @@ p {
 }
 
 // Replaces <mat-dialog-actions align="end">. Wrapping is load-bearing on a
-// phone: "Sortir de la sessió" next to "Cancel·lar" is wider than a 320px
-// dialog, so without this the confirm button is pushed off the edge.
+// phone: the dialog is capped at the screen width minus the gutters, and the
+// two labels side by side don't fit that at 320px.
 .actions {
   display: flex;
   flex-wrap: wrap;

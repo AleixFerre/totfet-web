@@ -1,29 +1,76 @@
-<h3>Llistes</h3>
-
-<!-- Optimus has no radio-group wrapper: the radios are grouped by sharing a
-     `name` and a model, and the checked state is keyed off the list name
-     because `selectedList` is a different object instance than the entries in
-     `lists` (identity comparison would never match). -->
-<div class="radio-group">
-  @for (list of lists; track $index) {
-    <div class="radio-row">
-      <p-radiobutton
-        name="list"
-        [inputId]="'list-' + $index"
-        [value]="list.name"
-        [ngModel]="selectedList.name"
-        (ngModelChange)="selectList(list)"
-      />
-      <label [for]="'list-' + $index">{{ list.name | titlecase }}</label>
-    </div>
+<div class="header">
+  @if (view !== 'lists') {
+    <p-button
+      [text]="true"
+      [rounded]="true"
+      icon="pi pi-arrow-left"
+      ariaLabel="Tornar a les llistes"
+      (onClick)="view = 'lists'"
+    />
   }
+  <h3>{{ title }}</h3>
 </div>
 
-<p-button
-  class="info-button"
-  [text]="true"
-  [rounded]="true"
-  icon="pi pi-plus"
-  ariaLabel="Info about multitenant menu"
-  (onClick)="openInfo()"
-/>
+@switch (view) {
+  @case ('lists') {
+    <!-- Optimus has no radio-group wrapper: the radios are grouped by sharing a
+         `name` and a model. Keyed by id because two lists can have the same
+         name. -->
+    <div class="radio-group">
+      @for (list of lists.lists; track list.id) {
+        <div class="radio-row">
+          <p-radiobutton
+            name="list"
+            [inputId]="'list-' + list.id"
+            [value]="list.id"
+            [ngModel]="lists.selected?.id"
+            (ngModelChange)="selectList(list)"
+          />
+          <label [for]="'list-' + list.id">{{ list.name }}</label>
+          <p-button
+            [text]="true"
+            [rounded]="true"
+            icon="pi pi-share-alt"
+            [ariaLabel]="'Compartir ' + list.name"
+            (onClick)="share(list)"
+          />
+          <p-button
+            [text]="true"
+            [rounded]="true"
+            severity="danger"
+            icon="pi pi-sign-out"
+            [ariaLabel]="'Sortir de ' + list.name"
+            (onClick)="leave(list)"
+          />
+        </div>
+      }
+    </div>
+
+    <div class="actions">
+      <p-button label="Crear" icon="pi pi-plus" fluid (onClick)="view = 'create'" />
+      <p-button
+        label="Unir-me"
+        icon="pi pi-users"
+        [outlined]="true"
+        fluid
+        (onClick)="view = 'join'"
+      />
+    </div>
+
+    <div class="session">
+      <span class="user"><i class="pi pi-user"></i> {{ session.user?.name }}</span>
+      <p-button
+        label="Tancar la sessió"
+        [text]="true"
+        severity="secondary"
+        (onClick)="logOut()"
+      />
+    </div>
+  }
+  @case ('share') {
+    <app-share-list [list]="sharing!" />
+  }
+  @default {
+    <app-list-form [mode]="view" (done)="done.emit()" />
+  }
+}
