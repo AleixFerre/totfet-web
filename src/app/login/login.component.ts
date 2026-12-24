@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
-import { MessageModule } from '@openng/optimus-ui/message';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { SessionService } from '../auth/session.service';
 import {
@@ -15,7 +14,6 @@ import { errorMessage } from '../shared/http-errors';
     selector: 'app-login',
     imports: [
         ButtonModule,
-        MessageModule,
         TooltipModule,
         CredentialsFormComponent,
     ],
@@ -25,7 +23,6 @@ import { errorMessage } from '../shared/http-errors';
 })
 export class LoginComponent {
   readonly returnUrl = this.readReturnUrl();
-  readonly isInvited = this.returnUrl.startsWith('/join?');
 
   isSigningUp = false;
   isBusy = false;
