@@ -202,6 +202,20 @@ h3 {
 // Aura's toast is a fixed 25rem (400px) — wider than most phones.
 .p-toast {
   max-width: calc(100vw - 2 * var(--app-gutter));
+
+  // Laid out for a title above the text, which this app never sets: the empty
+  // title pushed the text below the icon and the close button.
+  .p-toast-summary {
+    display: none;
+  }
+
+  .p-toast-message-content {
+    align-items: center;
+  }
+
+  .p-toast-close-button {
+    margin-block: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
