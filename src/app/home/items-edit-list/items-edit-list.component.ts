@@ -33,6 +33,7 @@ import { NewItemComponent } from './new-item/new-item.component';
 })
 export class ItemsEditListComponent {
   openItems = this.itemsService.openItems;
+  openGroups = this.itemsService.openGroups;
   closedItems = this.itemsService.closedItems;
 
   /** Drawer state, replacing the imperative MatBottomSheet.open() calls. */

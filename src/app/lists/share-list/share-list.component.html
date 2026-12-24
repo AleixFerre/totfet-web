@@ -1,0 +1,27 @@
+<svg
+  class="qr"
+  [attr.viewBox]="'0 0 ' + qrSize + ' ' + qrSize"
+  shape-rendering="crispEdges"
+  role="img"
+  aria-label="Codi QR amb l'enllaç per unir-se a la llista"
+>
+  <path [attr.d]="qrPath" />
+</svg>
+
+<p class="link">{{ link }}</p>
+
+<p-message severity="info">
+  L'enllaç no porta la contrasenya. Dona-la a part a qui convidis.
+</p-message>
+
+<div class="actions">
+  <p-button
+    label="Copiar l'enllaç"
+    icon="pi pi-copy"
+    [outlined]="canShare"
+    (onClick)="copy()"
+  />
+  @if (canShare) {
+    <p-button label="Compartir" icon="pi pi-share-alt" (onClick)="share()" />
+  }
+</div>

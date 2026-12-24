@@ -2,14 +2,26 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import {
   BehaviorSubject,
+  MonoTypeOperatorFunction,
   Observable,
+  Subscription,
   catchError,
   combineLatest,
+  forkJoin,
   map,
+  of,
   tap,
   throwError,
 } from 'rxjs';
-import { url } from '../../shared/globals';
+import { ListsService } from '../../lists/lists.service';
+import { LOCAL_STORAGE_KEYS, url } from '../../shared/globals';
+import { List } from '../../shared/list.model';
+import {
+  Category,
+  flatGroup,
+  groupItems,
+  sortCategories,
+} from './category.model';
 import { Item } from './items.model';
 
 @Injectable({
@@ -18,6 +30,14 @@ import { Item } from './items.model';
 export class ItemsListService {
   private _items: BehaviorSubject<Item[]> = new BehaviorSubject<Item[]>([]);
   private _search: BehaviorSubject<string> = new BehaviorSubject<string>('');
+  private _categories = new BehaviorSubject<Category[]>([]);
+  /** Grouped unless it was turned off on this device. */
+  private _grouped = new BehaviorSubject<boolean>(
+    localStorage.getItem(LOCAL_STORAGE_KEYS.GROUP_BY_CATEGORY) !== 'false',
+  );
+
+  public categories = this._categories.asObservable();
+  public grouped = this._grouped.asObservable();
 
   public items = combineLatest([
     this._items.asObservable(),
@@ -35,13 +55,36 @@ export class ItemsListService {
     map((items) => items.filter((i) => i.closed)),
   );
 
-  public isLoading = true;
+  public openGroups = combineLatest([
+    this.openItems,
+    this._categories,
+    this._grouped,
+  ]).pipe(
+    map(([items, categories, grouped]) =>
+      grouped ? groupItems(items, categories) : flatGroup(items),
+    ),
+  );
+
+  private isBusy = false;
+  private listId?: number;
+  /** Changes whenever another list is shown, even when coming back to one. */
+  private listVersion = 0;
+  private loading?: Subscription;
+
+  public get isLoading(): boolean {
+    return this.isBusy || this.lists.isLoading;
+  }
 
   public get hasNothingToShow(): boolean {
     return this.isLoading && this._items.value.length === 0;
   }
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private lists: ListsService,
+  ) {
+    this.lists.selectedChanges.subscribe((list) => this.showList(list));
+  }
 
   public getAllItemNames(): string[] {
     return Array.from(new Set(this._items.value.map((i) => i.name)));
@@ -51,27 +94,123 @@ export class ItemsListService {
     this._search.next(searchValue);
   }
 
+  /**
+   * Reloads the lists first: the user may have joined or left some on another
+   * device. That emits the selected one, which loads its contents.
+   */
   public refreshItems(): void {
-    this.isLoading = true;
-    this.http.get<Item[]>(`${url}/items`).subscribe((items) => {
-      this.isLoading = false;
-      return this._items.next(items);
+    this.lists.load();
+  }
+
+  private showList(list: List | undefined): void {
+    // An answer still on its way could belong to the previous list.
+    this.loading?.unsubscribe();
+
+    if (list?.id !== this.listId) {
+      this.listId = list?.id;
+      this.listVersion++;
+      this._items.next([]);
+      this._categories.next([]);
+    }
+
+    this.isBusy = list !== undefined;
+    if (!list) return;
+
+    this.loading = forkJoin({
+      items: this.http.get<Item[]>(`${url}/items`),
+      // The list is still usable without its categories.
+      categories: this.http
+        .get<Category[]>(`${url}/categories`)
+        .pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ items, categories }) => {
+        this.isBusy = false;
+        this._categories.next(sortCategories(categories));
+        this._items.next(items);
+      },
+      // The interceptor has already shown it.
+      error: () => (this.isBusy = false),
     });
   }
 
+  /**
+   * Applies the result of a change unless another list has been shown since the
+   * request was made. The request itself is not cancelled, so it isn't lost.
+   */
+  private applyToSameList<T>(
+    apply: (value: T) => void,
+  ): MonoTypeOperatorFunction<T> {
+    const version = this.listVersion;
+    return tap((value) => {
+      if (version === this.listVersion) apply(value);
+    });
+  }
+
+  public setGrouped(grouped: boolean): void {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.GROUP_BY_CATEGORY, String(grouped));
+    this._grouped.next(grouped);
+  }
+
+  public isCategoryNameTaken(name: string, exceptId?: number): boolean {
+    return this._categories.value.some(
+      (c) => c.id !== exceptId && c.name.toLowerCase() === name.toLowerCase(),
+    );
+  }
+
+  public addCategory(name: string): Observable<Category> {
+    return this.http.post<Category>(`${url}/categories`, { name }).pipe(
+      this.applyToSameList((category) => {
+        this._categories.next(
+          sortCategories([...this._categories.value, category]),
+        );
+      }),
+    );
+  }
+
+  public renameCategory(id: number, name: string): Observable<Category> {
+    return this.http.put<Category>(`${url}/categories`, { id, name }).pipe(
+      this.applyToSameList((category) => {
+        this._categories.next(
+          sortCategories(
+            this._categories.value.map((c) => (c.id === id ? category : c)),
+          ),
+        );
+      }),
+    );
+  }
+
+  /** The items in the category are kept, without one. */
+  public removeCategory(id: number): Observable<void> {
+    return this.http.delete<void>(`${url}/categories/${id}`).pipe(
+      this.applyToSameList(() => {
+        this._categories.next(
+          this._categories.value.filter((c) => c.id !== id),
+        );
+        this._items.next(
+          this._items.value.map((i) =>
+            i.categoryId === id ? { ...i, categoryId: null } : i,
+          ),
+        );
+      }),
+    );
+  }
+
   public addItem(item: Partial<Item>): Observable<Item> {
-    this.isLoading = true;
+    this.isBusy = true;
 
     const itemFound = this._items.value.find((i) => i.name === item.name);
 
     if (!itemFound) {
       return this.http.post<Item>(`${url}/items`, item).pipe(
-        tap((newItem) => {
+        this.applyToSameList((newItem) => {
           this._items.next([...this._items.value, newItem]);
-          this.isLoading = false;
+          this.isBusy = false;
         }),
       );
     }
+
+    // Adding an existing item without picking a category keeps the one it has.
+    item = { ...item, categoryId: item.categoryId ?? itemFound.categoryId };
 
     if (itemFound.closed) {
       return this.editItem({ ...item, id: itemFound.id });
@@ -85,37 +224,37 @@ export class ItemsListService {
   }
 
   public editItem(item: Partial<Item>): Observable<Item> {
-    this.isLoading = true;
+    this.isBusy = true;
     return this.http.put<Item>(`${url}/items`, item).pipe(
-      tap((newItem) => {
+      this.applyToSameList((newItem) => {
         const list = [...this._items.value];
         const index = list.findIndex((i) => i.id === item.id);
         list[index] = newItem;
         this._items.next(list);
-        this.isLoading = false;
+        this.isBusy = false;
       }),
     );
   }
 
   public removeClosed(): Observable<void> {
-    this.isLoading = true;
+    this.isBusy = true;
     return this.http.delete<void>(`${url}/items/closed`).pipe(
-      tap(() => {
+      this.applyToSameList(() => {
         this._items.next(this._items.value.filter((i) => !i.closed));
-        this.isLoading = false;
+        this.isBusy = false;
       }),
     );
   }
 
   public removeItem(item: Item): Observable<void> {
-    this.isLoading = true;
+    this.isBusy = true;
     return this.http.delete<void>(`${url}/items/${item.id}`).pipe(
-      tap(() => {
+      this.applyToSameList(() => {
         const list = [...this._items.value];
         const index = list.findIndex((i) => i.id === item.id);
         list.splice(index, 1);
         this._items.next(list);
-        this.isLoading = false;
+        this.isBusy = false;
       }),
     );
   }

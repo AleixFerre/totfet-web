@@ -1,0 +1,76 @@
+<h3>Categories</h3>
+
+<div class="toggle">
+  <p-toggleswitch
+    inputId="grouped"
+    [ngModel]="grouped | async"
+    (ngModelChange)="setGrouped($event)"
+  />
+  <label for="grouped">Agrupar les compres per categoria</label>
+</div>
+
+<div class="rows">
+  @for (category of categories | async; track category.id) {
+    <div class="row">
+      @if (editingId === category.id) {
+        <input
+          pInputText
+          class="name"
+          aria-label="Nom de la categoria"
+          [maxlength]="maxLength"
+          [(ngModel)]="editingName"
+          (keydown.enter)="rename(category)"
+        />
+        <p-button
+          [text]="true"
+          [rounded]="true"
+          icon="pi pi-check"
+          ariaLabel="Guardar"
+          [disabled]="!editingName.trim()"
+          (onClick)="rename(category)"
+        />
+        <p-button
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          icon="pi pi-times"
+          ariaLabel="Cancel·lar"
+          (onClick)="editingId = undefined"
+        />
+      } @else {
+        <span class="name">{{ category.name }}</span>
+        <p-button
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          icon="pi pi-pencil"
+          [ariaLabel]="'Editar ' + category.name"
+          (onClick)="startEditing(category)"
+        />
+        <p-button
+          [text]="true"
+          [rounded]="true"
+          severity="danger"
+          icon="pi pi-trash"
+          [ariaLabel]="'Esborrar ' + category.name"
+          (onClick)="remove(category)"
+        />
+      }
+    </div>
+  } @empty {
+    <p class="label">Encara no hi ha cap categoria</p>
+  }
+</div>
+
+<div class="row">
+  <input
+    pInputText
+    class="name"
+    placeholder="Nova categoria"
+    aria-label="Nova categoria"
+    [maxlength]="maxLength"
+    [(ngModel)]="newName"
+    (keydown.enter)="add()"
+  />
+  <p-button label="Afegir" [disabled]="!newName.trim()" (onClick)="add()" />
+</div>

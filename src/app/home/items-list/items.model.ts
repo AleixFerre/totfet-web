@@ -4,4 +4,5 @@ export interface Item {
   amount: number;
   closed: boolean;
   list_id: number;
+  categoryId: number | null;
 }
