@@ -44,27 +44,33 @@
 }
 
 .container {
-  // Was `width: 90vw` with an 80vw video inside it. `vw` includes the
-  // scrollbar, so on a desktop the column overflowed its own centring, and on a
-  // phone the 10% margin shrank with the screen exactly where it was needed
-  // most. Percentage width plus the shared gutter behaves at both ends.
-  width: 100%;
-  max-width: var(--app-content-width);
+  max-width: 80rem;
   margin-inline: auto;
-  padding: 0 var(--app-gutter) 4rem;
+  padding: 1rem var(--app-gutter) 4rem;
+}
 
-  .video {
-    display: block;
-    // Fills the column and lets `aspect-ratio` derive the height, so the
-    // player scales with the screen instead of being pinned to a viewport
-    // fraction.
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--p-content-border-radius);
+p-selectbutton {
+  display: flex;
+  max-width: 28rem;
+  margin: 0 auto 1.5rem;
+}
 
-    @include mq(md) {
-      max-width: 37.5rem;
-    }
+.scenes {
+  display: grid;
+  // As many per row as fit, but always whole on a narrow phone.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem;
+
+  &.computers {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   }
+}
+
+h4 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  color: var(--p-primary-color);
 }

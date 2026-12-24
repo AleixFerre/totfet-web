@@ -1,0 +1,189 @@
+@let s = state();
+@let l = layout();
+@let w = l.width;
+@let h = l.height;
+
+<svg
+  [attr.viewBox]="isPhone() ? '-8 -8 196 356' : '-8 -8 336 240'"
+  [class.computer]="!isPhone()"
+  role="img"
+  [attr.aria-label]="description()"
+  translate="no"
+>
+  <defs>
+    <clipPath [attr.id]="'screen-' + scene()">
+      <rect [attr.width]="w" [attr.height]="h" [attr.rx]="isPhone() ? 18 : 6" />
+    </clipPath>
+  </defs>
+
+  @if (isPhone()) {
+    <rect class="frame" x="-6" y="-6" width="192" height="352" rx="24" />
+  } @else {
+    <rect class="frame" x="-6" y="-6" width="332" height="222" rx="11" />
+    <path class="stand" d="M-8 222h336l-10 9h-316z" />
+  }
+
+  <g [attr.clip-path]="'url(#screen-' + scene() + ')'">
+    <rect class="ground" [attr.width]="w" [attr.height]="h" />
+
+    @if (scene() === 'install') {
+      <!-- The page in the browser -->
+      <g class="title-page">
+        <text class="big" [attr.x]="w / 2" [attr.y]="h * 0.36">Tot Fet</text>
+        @for (y of [0.42, 0.52]; track y) {
+          <rect class="field" [attr.x]="w / 2 - 60" [attr.y]="h * y" width="120" [attr.height]="h * 0.075" rx="4" />
+        }
+        <rect class="primary" [attr.x]="w / 2 - 60" [attr.y]="h * 0.63" width="120" [attr.height]="h * 0.075" rx="4" />
+      </g>
+
+      @let install = installation();
+      @if (device() === Device.iOS) {
+        <rect class="glass" x="10" y="310" width="130" height="26" rx="13" />
+        <text class="small muted middle" x="75" y="326">totfet.aleixferre.com</text>
+        <circle class="glass" cx="161" cy="323" r="13" />
+      } @else {
+        <rect class="bar" [attr.width]="w" height="27" />
+        @if (isPhone()) {
+          <rect class="glass" x="10" y="5" width="146" height="18" rx="9" />
+          <text class="small muted" x="20" y="17">totfet.aleixferre.com</text>
+        } @else {
+          @if (device() === Device.Mac) {
+            <circle fill="#ff5f57" cx="12" cy="13" r="3.5" />
+            <circle fill="#febc2e" cx="23" cy="13" r="3.5" />
+            <circle fill="#28c840" cx="34" cy="13" r="3.5" />
+            <rect class="glass" x="80" y="5" width="160" height="17" rx="5" />
+            <text class="small muted middle" x="160" y="16.5">totfet.aleixferre.com</text>
+          } @else {
+            <rect class="glass" x="36" y="4" width="264" height="18" rx="9" />
+            <text class="small muted" x="48" y="16">totfet.aleixferre.com</text>
+            <text class="symbol muted" x="16" y="19">{{ isFontLoaded() ? 'arrow_back' : '' }}</text>
+          }
+        }
+      }
+      <text class="symbol" [attr.x]="install.start.at[0]" [attr.y]="install.start.at[1] + 6">{{ isFontLoaded() ? install.start.icon : '' }}</text>
+
+      @for (popup of install.popups; track $index) {
+        <g class="popup" [class.open]="s.popup === $index + 1">
+          <g [attr.transform]="'translate(' + popup.at[0] + ' ' + popup.at[1] + ')'">
+            <rect class="panel" [attr.width]="popup.size[0]" [attr.height]="popup.size[1]" rx="9" />
+            @if (popup.kind === 'menu') {
+              @for (y of [10, 27, 75, 92]; track y) {
+                <rect class="blank" x="12" [attr.y]="y" width="10" height="10" rx="3" />
+                <rect class="blank" x="29" [attr.y]="y + 2" [attr.width]="popup.size[0] * (0.55 - y * 0.003)" height="6" rx="3" />
+              }
+              <rect class="option" x="4" y="45" [attr.width]="popup.size[0] - 8" height="22" rx="5" />
+              <text class="symbol" x="17" y="62">{{ isFontLoaded() ? popup.icon : '' }}</text>
+              <text class="small" x="29" y="59">{{ popup.label }}</text>
+            } @else {
+              <rect class="icon-ground" x="12" y="12" width="30" height="30" rx="7" />
+              <image href="assets/icons/icon-192x192.png" x="15" y="15" width="24" height="24" />
+              <text class="strong" x="52" y="31">TotFet</text>
+              <rect class="primary" [attr.x]="popup.size[0] / 2 - 34" y="60" width="68" height="20" rx="5" />
+              <text class="on-primary middle" [attr.x]="popup.size[0] / 2" y="73">{{ popup.label }}</text>
+            }
+          </g>
+        </g>
+      }
+
+      <!-- The app among the others -->
+      <g class="desk" [class.open]="s.isInstalled">
+        <rect class="wallpaper" [attr.width]="w" [attr.height]="h" />
+        @if (isPhone()) {
+          @for (i of [0, 1, 2, 3, 4, 5, 6]; track i) {
+            <rect class="blank" [attr.x]="17 + (i % 4) * 39" [attr.y]="40 + (i > 3 ? 52 : 0)" width="29" height="29" rx="8" />
+          }
+          <g class="new-icon" style="transform-origin: 148.5px 106.5px">
+            <rect class="icon-ground" x="134" y="92" width="29" height="29" rx="8" />
+            <image href="assets/icons/icon-192x192.png" x="137" y="95" width="23" height="23" />
+            <text class="tiny middle" x="148.5" y="131">TotFet</text>
+          </g>
+        } @else {
+          <rect class="glass" [attr.x]="device() === Device.Mac ? 82 : 0" [attr.y]="device() === Device.Mac ? 170 : 178" [attr.width]="device() === Device.Mac ? 156 : 320" height="34" [attr.rx]="device() === Device.Mac ? 9 : 0" />
+          @let y = device() === Device.Mac ? 176 : 183;
+          @for (i of [0, 1, 2, 3]; track i) {
+            <rect class="blank" [attr.x]="91 + i * 29" [attr.y]="y" width="22" height="22" rx="6" />
+          }
+          <g class="new-icon" [style.transform-origin]="'218px ' + (y + 11) + 'px'">
+            <rect class="icon-ground" x="207" [attr.y]="y" width="22" height="22" rx="6" />
+            <image href="assets/icons/icon-192x192.png" x="209" [attr.y]="y + 2" width="18" height="18" />
+          </g>
+        }
+      </g>
+    } @else {
+      <!-- The app -->
+      <rect class="surface" y="26" [attr.width]="w" [attr.height]="h" />
+      <text class="strong middle" [attr.x]="w / 2" y="17">TotFet</text>
+      <text class="tab middle" [attr.x]="w / 4" y="42">Comprar</text>
+      <text class="tab muted middle" [attr.x]="(w * 3) / 4" y="42">Editar</text>
+      <path class="divider" [attr.d]="'M0 50h' + w" />
+      <path class="current" [attr.d]="'M0 50h' + w / 2" />
+
+      @for (product of products(); track product.name) {
+        <g class="product" [class.hidden]="product.isHidden" [style.translate]="'0 ' + (60 + product.row * 32) + 'px'">
+          @if (scene() === 'buy' && product.row === 1) {
+            <g [class.idle]="!product.slide">
+              <rect class="primary" x="12" [attr.width]="w - 24" height="26" rx="4" />
+              <text class="app-icon on-primary" x="26" y="17">&#xe909;</text>
+            </g>
+          }
+          <g class="slider" [class.held]="s.isDown" [style.translate]="product.slide + 'px'">
+            <rect class="card" x="12" [attr.width]="w - 24" height="26" rx="4" />
+            <circle class="primary" cx="27" cy="13" r="7.5" />
+            <text class="tiny on-primary middle" x="27" y="15.5">1</text>
+            <text class="text" x="41" y="16">{{ product.name }}</text>
+          </g>
+        </g>
+      }
+
+      <rect class="surface" [attr.y]="h - 26" [attr.width]="w" height="26" />
+      <path class="divider" [attr.d]="'M0 ' + (h - 26) + 'h' + w" />
+      <text class="app-icon accent" x="20" [attr.y]="h - 9">&#xe908;</text>
+      <text class="app-icon accent" x="44" [attr.y]="h - 9">&#xe967;</text>
+      <text class="app-icon accent" x="68" [attr.y]="h - 9">&#xe95d;</text>
+      <text class="app-icon accent" x="96" [attr.y]="h - 9">&#xe959;</text>
+      <circle class="primary" [attr.cx]="l.addButton[0]" [attr.cy]="l.addButton[1]" r="14" />
+      <text class="app-icon on-primary" [attr.x]="l.addButton[0]" [attr.y]="l.addButton[1] + 4">&#xe90d;</text>
+
+      <rect class="mask" [class.open]="s.drawer" [attr.width]="w" [attr.height]="h" />
+
+      @let dw = l.drawerWidth;
+      <g class="drawer" [style.translate]="l.drawerX + 'px ' + (s.drawer === 'add' ? h - drawerHeight.add : h) + 'px'">
+        <rect class="sheet" [attr.width]="dw" height="200" />
+        <text class="strong" x="12" y="20">Afegir compra</text>
+        <rect class="field" [class.focused]="s.typed" x="12" y="36" [attr.width]="dw - 24" height="22" rx="4" />
+        <text class="text" [class.muted]="!s.typed" x="20" y="50">{{ s.typed || 'Nom' }}</text>
+        <rect class="primary" x="12" y="72" width="44" height="20" rx="4" />
+        <text class="on-primary middle" x="34" y="85">Afegir</text>
+      </g>
+
+      <g class="drawer" [style.translate]="l.drawerX + 'px ' + (s.drawer === 'lists' ? h - drawerHeight.lists : h) + 'px'">
+        <rect class="sheet" [attr.width]="dw" height="200" />
+        <text class="strong" x="12" y="20">Llistes</text>
+        <circle class="radio" cx="18" cy="42" r="4.5" />
+        <text class="text" x="29" y="45">Casa</text>
+        <text class="app-icon accent" [attr.x]="dw - 64" y="46">&#xe94a;</text>
+        <text class="app-icon accent" [attr.x]="dw - 42" y="46">&#xe97a;</text>
+        <text class="app-icon danger" [attr.x]="dw - 20" y="46">&#xe971;</text>
+        <rect class="primary" x="12" y="60" [attr.width]="dw - 24" height="20" rx="4" />
+        <text class="on-primary middle" [attr.x]="dw / 2" y="73">Crear</text>
+      </g>
+
+      <g class="drawer" [style.translate]="l.drawerX + 'px ' + (s.drawer === 'qr' ? h - drawerHeight.qr : h) + 'px'">
+        <rect class="sheet" [attr.width]="dw" height="200" />
+        <text class="strong" x="12" y="20">Compartir "Casa"</text>
+        <svg [attr.x]="dw / 2 - 58" y="32" width="116" height="116" [attr.viewBox]="'0 0 ' + qrSize + ' ' + qrSize" shape-rendering="crispEdges">
+          <rect class="qr-ground" [attr.width]="qrSize" [attr.height]="qrSize" />
+          <path class="qr" [attr.d]="qrPath" />
+        </svg>
+      </g>
+    }
+
+    <g class="pointer" [class.down]="s.isDown" [class.hidden]="s.isInstalled || s.isAdded || s.isBought || s.drawer === 'qr'" [style.translate]="move(s.pointer)">
+      @if (isPhone()) {
+        <circle r="11" />
+      } @else {
+        <path d="M0 0v14l3.6-3.2 2.4 5.4 2.6-1.2-2.4-5.2h4.8z" />
+      }
+    </g>
+  </g>
+</svg>

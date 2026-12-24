@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard, loggedOutGuard } from './auth/auth.guard';
-import { HelpPageComponent } from './help-page/help-page.component';
 import { HomeComponent } from './home/home.component';
 import { JoinComponent } from './join/join.component';
 import { LoginComponent } from './login/login.component';
@@ -29,7 +28,8 @@ export const routes: Routes = [
   },
   {
     path: 'help',
-    component: HelpPageComponent,
+    loadComponent: () =>
+      import('./help-page/help-page.component').then((m) => m.HelpPageComponent),
   },
   {
     path: '**',
