@@ -4,6 +4,8 @@
     vulgui unir.
   } @else if (invitedTo === undefined) {
     Escriu el nom i la contrasenya de la llista tal com te'ls han donat.
+  } @else if (password) {
+    L'enllaç ja porta la contrasenya: només cal que t'hi uneixis.
   } @else {
     Demana la contrasenya de la llista a qui t'ha convidat.
   }
@@ -12,6 +14,7 @@
 <app-credentials-form
   [nameLabel]="invitedTo === undefined ? 'Nom de la llista' : undefined"
   passwordLabel="Contrasenya de la llista"
+  [initialPassword]="password"
   [isNewPassword]="mode === 'create'"
   [submitLabel]="mode === 'create' ? 'Crear la llista' : 'Unir-me a la llista'"
   [isBusy]="isBusy"

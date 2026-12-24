@@ -16,6 +16,7 @@ import { List } from '../shared/list.model';
 })
 export class JoinComponent implements OnInit {
   readonly invitation = parseInvitation(this.route.snapshot.queryParamMap);
+  readonly password = this.route.snapshot.fragment ?? '';
 
   constructor(
     private lists: ListsService,
@@ -38,6 +39,7 @@ export class JoinComponent implements OnInit {
   }
 
   goHome() {
-    this.router.navigate(['/home']);
+    // Going back must not show the link again, as it may have the password.
+    this.router.navigate(['/home'], { replaceUrl: true });
   }
 }

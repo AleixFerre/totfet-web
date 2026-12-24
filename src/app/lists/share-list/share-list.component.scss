@@ -25,6 +25,23 @@
   user-select: all;
 }
 
+.password {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .label {
+    color: var(--p-text-muted-color);
+    margin-inline-end: 0.5rem;
+  }
+
+  .value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

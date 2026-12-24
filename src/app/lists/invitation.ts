@@ -1,10 +1,18 @@
 import { ParamMap } from '@angular/router';
 import { LIST_NAME_MAX_LENGTH, List } from '../shared/list.model';
 
-/** The password is left out on purpose: it has to be given separately. */
-export function invitationUrl(list: List, origin = location.origin): string {
+/**
+ * Like the QR of a Wi-Fi network, it lets in whoever has it. The password goes in
+ * the fragment, which browsers don't send to the server that hosts the app.
+ */
+export function invitationUrl(
+  list: List,
+  password?: string,
+  origin = location.origin
+): string {
   const params = new URLSearchParams({ list: String(list.id), name: list.name });
-  return `${origin}/join?${params}`;
+  const fragment = password ? `#${encodeURIComponent(password)}` : '';
+  return `${origin}/join?${params}${fragment}`;
 }
 
 /**

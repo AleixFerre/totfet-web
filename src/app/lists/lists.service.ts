@@ -12,6 +12,7 @@ import { SessionService } from '../auth/session.service';
 import { LOCAL_STORAGE_KEYS, url } from '../shared/globals';
 import { handlesErrors } from '../shared/http-errors';
 import { List, sortLists } from '../shared/list.model';
+import { listPasswords } from './list-passwords';
 
 /** Which list to join: its id, from an invitation, or its name. */
 export type JoinTarget = { id: number } | { name: string };
@@ -45,6 +46,7 @@ export class ListsService {
       this.isLoading = false;
       this.lists = undefined;
       this._selected.next(undefined);
+      listPasswords.clear();
     });
   }
 
@@ -75,7 +77,7 @@ export class ListsService {
       )
       .pipe(
         takeUntil(this.loggedOut),
-        tap((list) => this.add(list))
+        tap((list) => this.add(list, password))
       );
   }
 
@@ -88,7 +90,7 @@ export class ListsService {
       )
       .pipe(
         takeUntil(this.loggedOut),
-        tap((list) => this.add(list))
+        tap((list) => this.add(list, password))
       );
   }
 
@@ -96,6 +98,7 @@ export class ListsService {
     return this.http.delete<void>(`${url}/lists/${list.id}/membership`).pipe(
       takeUntil(this.loggedOut),
       tap(() => {
+        listPasswords.forget(list.id);
         const others = (this.lists ?? []).filter((l) => l.id !== list.id);
         if (this.selected?.id === list.id) {
           this.show(others);
@@ -107,7 +110,8 @@ export class ListsService {
     );
   }
 
-  private add(list: List) {
+  private add(list: List, password: string) {
+    listPasswords.remember(list.id, password);
     const others = (this.lists ?? []).filter((l) => l.id !== list.id);
     this.lists = sortLists([...others, list]);
     this.select(list);
