@@ -11,7 +11,6 @@ export const LOCAL_STORAGE_KEYS = {
   SELECTED_TAB: 'selected-tab',
   SESSION: 'session',
   SELECTED_LIST: 'selected-list',
-  LIST_PASSWORDS: 'list-passwords',
   GROUP_BY_CATEGORY: 'group-by-category',
   SWIPE_LEARNED: 'swipe-learned',
 };

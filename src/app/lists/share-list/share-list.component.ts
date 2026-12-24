@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,14 +8,16 @@ import {
 import { MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { ProgressBarModule } from '@openng/optimus-ui/progressbar';
 import { encodeQR } from 'qr';
+import { errorMessage } from '../../shared/http-errors';
 import { List } from '../../shared/list.model';
 import { invitationUrl } from '../invitation';
-import { listPasswords } from '../list-passwords';
+import { ListsService } from '../lists.service';
 
 @Component({
     selector: 'app-share-list',
-    imports: [ButtonModule, MessageModule],
+    imports: [ButtonModule, MessageModule, ProgressBarModule],
     templateUrl: './share-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './share-list.component.scss'
@@ -22,21 +25,34 @@ import { listPasswords } from '../list-passwords';
 export class ShareListComponent implements OnInit {
   @Input({ required: true }) list!: List;
 
+  /** Never shown as text, because it carries the code of the list. */
   link = '';
-  /** Undefined if it wasn't typed on this device. */
-  password?: string;
+  error?: string;
   /** One square of the SVG path per dark module of the code. */
   qrPath = '';
   qrSize = 0;
 
   readonly canShare = 'share' in navigator;
 
-  constructor(private messageService: MessageService) {}
+  constructor(
+    private lists: ListsService,
+    private messageService: MessageService
+  ) {}
 
   ngOnInit(): void {
-    this.password = listPasswords.get(this.list.id);
-    this.link = invitationUrl(this.list, this.password);
+    this.load();
+  }
 
+  load() {
+    this.error = undefined;
+    this.lists.invitation(this.list).subscribe({
+      next: ({ code }) => this.show(invitationUrl(this.list, code)),
+      error: (err: HttpErrorResponse) => (this.error = errorMessage(err)),
+    });
+  }
+
+  private show(link: string) {
+    this.link = link;
     const modules = encodeQR(this.link, 'raw', { border: 4 });
     this.qrSize = modules.length;
     this.qrPath = modules
@@ -44,18 +60,18 @@ export class ShareListComponent implements OnInit {
       .join('');
   }
 
-  async copy(text: string, copied: string) {
+  async copy() {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(this.link);
       this.messageService.add({
         severity: 'success',
-        detail: copied,
+        detail: 'Enllaç copiat',
         life: 3000,
       });
     } catch {
       this.messageService.add({
         severity: 'error',
-        detail: "No s'ha pogut copiar. Selecciona el text i copia'l a mà.",
+        detail: "No s'ha pogut copiar l'enllaç",
         life: 5000,
       });
     }

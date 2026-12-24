@@ -3,20 +3,16 @@
 
   <div class="content">
     @if (!invitation) {
-      <p class="text">Aquest enllaç d'invitació no és vàlid. Demana'n un de nou.</p>
+      <p class="text">L'enllaç no és vàlid</p>
     } @else if (joined; as list) {
-      <p class="text">Ja formes part d'aquesta llista:</p>
       <h2 class="name">{{ list.name }}</h2>
       <p-button label="Obrir la llista" fluid (onClick)="open(list)" />
     } @else {
-      <p class="text">T'han convidat a la llista:</p>
       <h2 class="name">{{ invitation.name || 'Sense nom' }}</h2>
-      <app-list-form
-        mode="join"
-        [invitedTo]="invitation.id"
-        [password]="password"
-        (done)="goHome()"
-      />
+      @if (error) {
+        <p-message severity="error">{{ error }}</p-message>
+      }
+      <p-button label="Unir-me" fluid [loading]="isBusy" (onClick)="join()" />
     }
 
     <p-button

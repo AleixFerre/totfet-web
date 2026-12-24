@@ -12,10 +12,7 @@ import { SessionService } from '../auth/session.service';
 import { LOCAL_STORAGE_KEYS, url } from '../shared/globals';
 import { handlesErrors } from '../shared/http-errors';
 import { List, Member, sortLists } from '../shared/list.model';
-import { listPasswords } from './list-passwords';
-
-/** Which list to join: its id, from an invitation, or its name. */
-export type JoinTarget = { id: number } | { name: string };
+import { Invitation } from './invitation';
 
 /** The user's lists, and which of them is on screen. */
 @Injectable({ providedIn: 'root' })
@@ -46,7 +43,6 @@ export class ListsService {
       this.isLoading = false;
       this.lists = undefined;
       this._selected.next(undefined);
-      listPasswords.clear();
     });
   }
 
@@ -68,37 +64,44 @@ export class ListsService {
     this._selected.next(list);
   }
 
-  public create(name: string, password: string): Observable<List> {
+  public create(name: string): Observable<List> {
     return this.http
       .post<List>(
         `${url}/lists`,
-        { name, password },
+        { name },
         { context: handlesErrors() }
       )
       .pipe(
         takeUntil(this.loggedOut),
-        tap((list) => this.add(list, password))
+        tap((list) => this.add(list))
       );
   }
 
-  public join(target: JoinTarget, password: string): Observable<List> {
+  public join({ id, code }: Invitation): Observable<List> {
     return this.http
       .post<List>(
         `${url}/lists/join`,
-        { ...target, password },
+        { id, code },
         { context: handlesErrors() }
       )
       .pipe(
         takeUntil(this.loggedOut),
-        tap((list) => this.add(list, password))
+        tap((list) => this.add(list))
       );
+  }
+
+  public invitation(list: List): Observable<Invitation> {
+    return this.http
+      .get<Invitation>(`${url}/lists/${list.id}/invitation`, {
+        context: handlesErrors(),
+      })
+      .pipe(takeUntil(this.loggedOut));
   }
 
   public leave(list: List): Observable<void> {
     return this.http.delete<void>(`${url}/lists/${list.id}/membership`).pipe(
       takeUntil(this.loggedOut),
       tap(() => {
-        listPasswords.forget(list.id);
         const others = (this.lists ?? []).filter((l) => l.id !== list.id);
         if (this.selected?.id === list.id) {
           this.show(others);
@@ -111,20 +114,16 @@ export class ListsService {
   }
 
   /** Only for the admin, like the two below. */
-  public update(
-    list: List,
-    changes: { name?: string; password?: string }
-  ): Observable<List> {
+  public rename(list: List, name: string): Observable<List> {
     return this.http
-      .put<List>(`${url}/lists/${list.id}`, changes, {
-        context: handlesErrors(),
-      })
+      .put<List>(
+        `${url}/lists/${list.id}`,
+        { name },
+        { context: handlesErrors() }
+      )
       .pipe(
         takeUntil(this.loggedOut),
         tap((updated) => {
-          if (changes.password) {
-            listPasswords.remember(list.id, changes.password);
-          }
           // In place, because emitting the selected list again reloads its items.
           const current = this.lists?.find((l) => l.id === list.id);
           if (current) Object.assign(current, updated);
@@ -150,8 +149,7 @@ export class ListsService {
       .pipe(takeUntil(this.loggedOut));
   }
 
-  private add(list: List, password: string) {
-    listPasswords.remember(list.id, password);
+  private add(list: List) {
     const others = (this.lists ?? []).filter((l) => l.id !== list.id);
     this.lists = sortLists([...others, list]);
     this.select(list);
