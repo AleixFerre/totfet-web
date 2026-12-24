@@ -75,8 +75,7 @@
               <text class="symbol" x="17" y="62">{{ isFontLoaded() ? popup.icon : '' }}</text>
               <text class="small" x="29" y="59">{{ popup.label }}</text>
             } @else {
-              <rect class="icon-ground" x="12" y="12" width="30" height="30" rx="7" />
-              <image href="assets/icons/icon-192x192.png" x="15" y="15" width="24" height="24" />
+              <image href="assets/icons/icon.svg" x="12" y="12" width="30" height="30" />
               <text class="strong" x="52" y="31">TotFet</text>
               <rect class="primary" [attr.x]="popup.size[0] / 2 - 34" y="60" width="68" height="20" rx="5" />
               <text class="on-primary middle" [attr.x]="popup.size[0] / 2" y="73">{{ popup.label }}</text>
@@ -93,8 +92,7 @@
             <rect class="blank" [attr.x]="17 + (i % 4) * 39" [attr.y]="40 + (i > 3 ? 52 : 0)" width="29" height="29" rx="8" />
           }
           <g class="new-icon" style="transform-origin: 148.5px 106.5px">
-            <rect class="icon-ground" x="134" y="92" width="29" height="29" rx="8" />
-            <image href="assets/icons/icon-192x192.png" x="137" y="95" width="23" height="23" />
+            <image href="assets/icons/icon.svg" x="134" y="92" width="29" height="29" />
             <text class="tiny middle" x="148.5" y="131">TotFet</text>
           </g>
         } @else {
@@ -104,8 +102,7 @@
             <rect class="blank" [attr.x]="91 + i * 29" [attr.y]="y" width="22" height="22" rx="6" />
           }
           <g class="new-icon" [style.transform-origin]="'218px ' + (y + 11) + 'px'">
-            <rect class="icon-ground" x="207" [attr.y]="y" width="22" height="22" rx="6" />
-            <image href="assets/icons/icon-192x192.png" x="209" [attr.y]="y + 2" width="18" height="18" />
+            <image href="assets/icons/icon.svg" x="207" [attr.y]="y" width="22" height="22" />
           </g>
         }
       </g>
