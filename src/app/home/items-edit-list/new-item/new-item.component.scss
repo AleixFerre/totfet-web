@@ -11,10 +11,10 @@ h3 {
 
 .input {
   width: 100%;
-  // Headroom for Aura's default `over` float label, which rises above the
-  // field's top edge.
-  padding-top: 0.75rem;
-  margin-bottom: 0.5rem;
+  // Headroom for Aura's default `over` float label, which rises 1.25rem above
+  // the field's top edge, so that it never touches what is before it.
+  padding-top: 1.25rem;
+  margin-bottom: 0.75rem;
 }
 
 // Long names wrap instead of making the options wider than the screen.
@@ -32,7 +32,8 @@ h3 {
   justify-content: space-between;
   gap: 0.5rem;
   min-height: 1.25rem;
-  padding: 0.25rem 0.25rem 0;
+  // Lined up with the label and the text of the field.
+  padding: 0.25rem var(--p-inputtext-padding-x) 0;
 
   .hint {
     color: var(--p-text-muted-color);

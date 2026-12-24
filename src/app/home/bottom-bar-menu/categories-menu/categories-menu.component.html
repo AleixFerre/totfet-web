@@ -13,14 +13,16 @@
   @for (category of categories | async; track category.id) {
     <div class="row">
       @if (isAdmin && editingId === category.id) {
-        <p-button
-          [text]="true"
-          severity="secondary"
-          ariaLabel="Triar la icona"
-          (onClick)="pickEditingIcon()"
+        <button
+          type="button"
+          class="look"
+          aria-label="Triar la icona i el color"
+          [attr.aria-expanded]="openLook === 'editing'"
+          [style.color]="editingLook.color"
+          (click)="toggleLook('editing')"
         >
-          <app-icon [name]="editingIcon ?? 'add_reaction'" />
-        </p-button>
+          <app-icon [name]="editingLook.icon ?? 'add_reaction'" />
+        </button>
         <input
           pInputText
           class="name"
@@ -28,12 +30,6 @@
           [maxlength]="maxLength"
           [(ngModel)]="editingName"
           (keydown.enter)="save(category)"
-        />
-        <input
-          type="color"
-          class="color"
-          aria-label="Color de la categoria"
-          [(ngModel)]="editingColor"
         />
         <p-button
           [text]="true"
@@ -52,7 +48,7 @@
           (onClick)="editingId = undefined"
         />
       } @else {
-        <app-icon [name]="category.icon" />
+        <app-icon [name]="category.icon" [style.color]="category.color" />
         <span class="name">{{ category.name }}</span>
         @if (isAdmin) {
           <p-button
@@ -74,21 +70,26 @@
         }
       }
     </div>
+    @if (isAdmin && editingId === category.id && openLook === 'editing') {
+      <app-look-options [(look)]="editingLook" />
+    }
   } @empty {
     <p class="label">Encara no hi ha cap categoria</p>
   }
 </div>
 
 @if (isAdmin) {
-  <div class="row">
-    <p-button
-      [text]="true"
-      severity="secondary"
-      ariaLabel="Triar la icona"
-      (onClick)="pickNewIcon()"
+  <div class="row add">
+    <button
+      type="button"
+      class="look"
+      aria-label="Triar la icona i el color"
+      [attr.aria-expanded]="openLook === 'new'"
+      [style.color]="newLook.color"
+      (click)="toggleLook('new')"
     >
-      <app-icon [name]="newIcon ?? 'add_reaction'" />
-    </p-button>
+      <app-icon [name]="newLook.icon ?? 'add_reaction'" />
+    </button>
     <input
       pInputText
       class="name"
@@ -100,4 +101,7 @@
     />
     <p-button label="Afegir" [disabled]="!newName.trim()" (onClick)="add()" />
   </div>
+  @if (openLook === 'new') {
+    <app-look-options [(look)]="newLook" />
+  }
 }

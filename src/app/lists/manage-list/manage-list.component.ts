@@ -18,6 +18,7 @@ import { errorMessage } from '../../shared/http-errors';
 import { LIST_NAME_MAX_LENGTH, List, Member } from '../../shared/list.model';
 import { RemoveMemberComponent } from '../../shared/popup/remove-member/remove-member.component';
 import { ListsService } from '../lists.service';
+import { BackDialogService } from '../../shared/back/back-dialog.service';
 
 const message = (err: HttpErrorResponse) =>
   errorMessage(err, { 403: 'Ja no pots gestionar aquesta llista.' });
@@ -33,7 +34,7 @@ const message = (err: HttpErrorResponse) =>
         MessageModule,
         ProgressBarModule,
     ],
-    providers: [DialogService],
+    providers: [{ provide: DialogService, useClass: BackDialogService }],
     templateUrl: './manage-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './manage-list.component.scss'

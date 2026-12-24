@@ -10,7 +10,7 @@
 // in — which is why the bar must never carry a `transform`.
 .search-box {
   position: fixed;
-  // Right above the keyboard, whose height the component measures. With the
+  // Right above the keyboard, whose height KeyboardService measures. With the
   // keyboard closed, right above the bottom bar and its overhanging button.
   bottom: max(
     calc(var(--app-bar-total) + 1.25rem),

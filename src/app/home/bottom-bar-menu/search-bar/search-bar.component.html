@@ -1,5 +1,5 @@
 @if (openSearchBox) {
-<p-inputgroup class="search-box" [style.--keyboard-height.px]="keyboardHeight()">
+<p-inputgroup class="search-box">
   <input
     pInputText
     appAutofocus
@@ -31,6 +31,6 @@
   [rounded]="true"
   icon="pi pi-search"
   ariaLabel="Search"
-  (onClick)="openSearchBox = true"
+  (onClick)="openSearch()"
 />
 }

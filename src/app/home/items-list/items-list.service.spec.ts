@@ -95,6 +95,20 @@ describe('ItemsListService', () => {
     expect([items, categories]).toEqual([['paper'], ['paper-cat']]);
   });
 
+  it('groups what is bought too, unless it is turned off', () => {
+    let titles: unknown[] = [];
+    service.closedGroups.subscribe((all) => (titles = all.map((g) => g.title)));
+    lists.select(casa);
+    backend
+      .expectOne(ITEMS)
+      .flush([{ ...item(1, 'pa'), closed: true, categoryId: 1 }, item(2, 'llet')]);
+    backend.expectOne(CATEGORIES).flush([{ id: 1, name: 'Forn' }]);
+    expect(titles).toEqual(['Forn']);
+
+    service.setGrouped(false);
+    expect(titles).toEqual([undefined]);
+  });
+
   it('saves the icon and the color of a category', () => {
     lists.select(casa);
     answer('pa');

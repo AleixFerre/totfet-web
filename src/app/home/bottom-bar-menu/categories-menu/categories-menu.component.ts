@@ -15,6 +15,8 @@ import {
   Category,
 } from '../../items-list/category.model';
 import { ItemsListService } from '../../items-list/items-list.service';
+import { CategoryLook, LookOptionsComponent } from './look-options/look-options.component';
+import { BackDialogService } from '../../../shared/back/back-dialog.service';
 
 @Component({
     selector: 'app-categories-menu',
@@ -25,8 +27,9 @@ import { ItemsListService } from '../../items-list/items-list.service';
         InputTextModule,
         ToggleSwitchModule,
         IconComponent,
+        LookOptionsComponent,
     ],
-    providers: [DialogService],
+    providers: [{ provide: DialogService, useClass: BackDialogService }],
     templateUrl: './categories-menu.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './categories-menu.component.scss'
@@ -37,12 +40,13 @@ export class CategoriesMenuComponent {
   grouped = this.itemsService.grouped;
 
   newName = '';
-  newIcon: string | null = null;
+  newLook: CategoryLook = { icon: null };
   /** The category being edited, if any. */
   editingId?: number;
   editingName = '';
-  editingIcon: string | null = null;
-  editingColor?: string;
+  editingLook: CategoryLook = { icon: null };
+  /** Whose icons and colors are unfolded, if any. */
+  openLook?: 'new' | 'editing';
 
   get isAdmin(): boolean {
     return this.lists.selected?.isAdmin ?? false;
@@ -63,24 +67,29 @@ export class CategoriesMenuComponent {
     const name = this.newName.trim();
     if (!name || !this.checkAvailable(name)) return;
 
-    this.itemsService.addCategory(name, this.newIcon).subscribe(() => {
+    const { icon, color } = this.newLook;
+    this.itemsService.addCategory(name, icon, color).subscribe(() => {
       this.newName = '';
-      this.newIcon = null;
+      this.newLook = { icon: null };
+      this.openLook = undefined;
       this.success('Categoria afegida correctament');
     });
   }
 
+  toggleLook(look: 'new' | 'editing') {
+    this.openLook = this.openLook === look ? undefined : look;
+  }
+
   startEditing(category: Category) {
+    this.openLook = undefined;
     this.editingId = category.id;
     this.editingName = category.name;
-    this.editingIcon = category.icon ?? null;
-    this.editingColor = category.color;
+    this.editingLook = { icon: category.icon ?? null, color: category.color };
   }
 
   save(category: Category) {
     const name = this.editingName.trim();
-    const icon = this.editingIcon;
-    const color = this.editingColor;
+    const { icon, color } = this.editingLook;
     if (
       name === category.name &&
       icon === (category.icon ?? null) &&
@@ -98,8 +107,17 @@ export class CategoriesMenuComponent {
   }
 
   remove(category: Category) {
+    const count = this.itemsService.countItems(category.id);
     const ref = this.dialogService.open(DeleteItemComponent, {
       header: `Esborrar "${category.name}"?`,
+      data: {
+        consequence:
+          count === 0
+            ? undefined
+            : count === 1
+              ? '1 compra quedarà sense categoria.'
+              : `${count} compres quedaran sense categoria.`,
+      },
       modal: true,
       dismissableMask: true,
     });
@@ -110,36 +128,6 @@ export class CategoriesMenuComponent {
         switchMap(() => this.itemsService.removeCategory(category.id))
       )
       .subscribe(() => this.success(`${category.name} esborrada correctament`));
-  }
-
-  pickNewIcon() {
-    this.pickIcon(this.newIcon, (icon) => (this.newIcon = icon));
-  }
-
-  pickEditingIcon() {
-    this.pickIcon(this.editingIcon, (icon) => (this.editingIcon = icon));
-  }
-
-  private async pickIcon(
-    current: string | null,
-    pick: (icon: string | null) => void
-  ) {
-    const { IconPickerComponent } = await import(
-      './icon-picker/icon-picker.component'
-    );
-    this.dialogService
-      .open(IconPickerComponent, {
-        header: 'Tria una icona',
-        data: current,
-        modal: true,
-        dismissableMask: true,
-        // Leaves room for the keyboard of a phone.
-        position: 'top',
-        width: '24rem',
-      })
-      // Nothing is picked when the dialog is dismissed.
-      ?.onClose.pipe(filter((icon) => icon !== undefined))
-      .subscribe(pick);
   }
 
   private checkAvailable(name: string, exceptId?: number): boolean {

@@ -15,11 +15,14 @@ import { DeleteItemComponent } from '../../shared/popup/delete-item/delete-item.
 import { ItemsListService } from '../items-list/items-list.service';
 import { Item } from '../items-list/items.model';
 import { NewItemComponent } from './new-item/new-item.component';
+import { DrawerBackDirective } from '../../shared/back/drawer-back.directive';
+import { BackDialogService } from '../../shared/back/back-dialog.service';
 
 @Component({
     selector: 'app-items-edit-list',
     imports: [
         AsyncPipe,
+        DrawerBackDirective,
         DrawerModule,
         DividerModule,
         ButtonModule,
@@ -28,7 +31,7 @@ import { NewItemComponent } from './new-item/new-item.component';
         IconComponent,
         NewItemComponent,
     ],
-    providers: [DialogService],
+    providers: [{ provide: DialogService, useClass: BackDialogService }],
     templateUrl: './items-edit-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './items-edit-list.component.scss'
@@ -37,6 +40,7 @@ export class ItemsEditListComponent {
   openItems = this.itemsService.openItems;
   openGroups = this.itemsService.openGroups;
   closedItems = this.itemsService.closedItems;
+  closedGroups = this.itemsService.closedGroups;
   categoryColors = this.itemsService.categoryColors;
 
   /** Drawer state, replacing the imperative MatBottomSheet.open() calls. */

@@ -28,6 +28,7 @@ import { AutoCompleteCompleteEvent } from '@openng/optimus-ui/types/autocomplete
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { ItemsListService } from '../../items-list/items-list.service';
 import { Item } from '../../items-list/items.model';
+import { SelectBackDirective } from '../../../shared/back/select-back.directive';
 
 @Component({
     selector: 'app-new-item',
@@ -41,6 +42,7 @@ import { Item } from '../../items-list/items.model';
         CheckboxModule,
         ToggleSwitchModule,
         SelectModule,
+        SelectBackDirective,
         AsyncPipe,
         AutoCompleteModule,
         IconComponent,

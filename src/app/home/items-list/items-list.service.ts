@@ -21,6 +21,7 @@ import { handlesErrors } from '../../shared/http-errors';
 import { List } from '../../shared/list.model';
 import {
   Category,
+  ItemGroup,
   flatGroup,
   groupItems,
   sortCategories,
@@ -63,15 +64,8 @@ export class ItemsListService {
     map((items) => items.filter((i) => i.closed)),
   );
 
-  public openGroups = combineLatest([
-    this.openItems,
-    this._categories,
-    this._grouped,
-  ]).pipe(
-    map(([items, categories, grouped]) =>
-      grouped ? groupItems(items, categories) : flatGroup(items),
-    ),
-  );
+  public openGroups = this.inGroups(this.openItems);
+  public closedGroups = this.inGroups(this.closedItems);
 
   private isBusy = false;
   private listId?: number;
@@ -202,6 +196,14 @@ export class ItemsListService {
     });
   }
 
+  private inGroups(items: Observable<Item[]>): Observable<ItemGroup[]> {
+    return combineLatest([items, this._categories, this._grouped]).pipe(
+      map(([items, categories, grouped]) =>
+        grouped ? groupItems(items, categories) : flatGroup(items),
+      ),
+    );
+  }
+
   public setGrouped(grouped: boolean): void {
     localStorage.setItem(LOCAL_STORAGE_KEYS.GROUP_BY_CATEGORY, String(grouped));
     this._grouped.next(grouped);
@@ -213,8 +215,12 @@ export class ItemsListService {
     );
   }
 
-  public addCategory(name: string, icon: string | null = null): Observable<Category> {
-    return this.saveChange(this.http.post<Category>(`${url}/categories`, { name, icon })).pipe(
+  public addCategory(
+    name: string,
+    icon: string | null = null,
+    color?: string,
+  ): Observable<Category> {
+    return this.saveChange(this.http.post<Category>(`${url}/categories`, { name, icon, color })).pipe(
       this.applyToSameList((category) => {
         this._categories.next(
           sortCategories([...this._categories.value, category]),
@@ -241,6 +247,11 @@ export class ItemsListService {
   }
 
   /** The items in the category are kept, without one. */
+  /** Those in the category, bought ones included. */
+  public countItems(categoryId: number): number {
+    return this._items.value.filter((i) => i.categoryId === categoryId).length;
+  }
+
   public removeCategory(id: number): Observable<void> {
     return this.saveChange(this.http.delete<void>(`${url}/categories/${id}`)).pipe(
       this.applyToSameList(() => {
