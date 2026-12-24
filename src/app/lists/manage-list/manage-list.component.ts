@@ -2,10 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   Input,
   OnInit,
-  ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from '@openng/optimus-ui/api';
@@ -16,7 +14,6 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { ProgressBarModule } from '@openng/optimus-ui/progressbar';
 import { filter } from 'rxjs';
-import { CredentialsFormComponent } from '../../shared/credentials-form/credentials-form.component';
 import { errorMessage } from '../../shared/http-errors';
 import { LIST_NAME_MAX_LENGTH, List, Member } from '../../shared/list.model';
 import { RemoveMemberComponent } from '../../shared/popup/remove-member/remove-member.component';
@@ -35,7 +32,6 @@ const message = (err: HttpErrorResponse) =>
         InputTextModule,
         MessageModule,
         ProgressBarModule,
-        CredentialsFormComponent,
     ],
     providers: [DialogService],
     templateUrl: './manage-list.component.html',
@@ -44,10 +40,6 @@ const message = (err: HttpErrorResponse) =>
 })
 export class ManageListComponent implements OnInit {
   @Input({ required: true }) list!: List;
-
-  @ViewChild(CredentialsFormComponent) passwordForm!: CredentialsFormComponent;
-  @ViewChild(CredentialsFormComponent, { read: ElementRef })
-  passwordElement!: ElementRef<HTMLElement>;
 
   readonly nameMaxLength = LIST_NAME_MAX_LENGTH;
 
@@ -59,11 +51,6 @@ export class ManageListComponent implements OnInit {
   members?: Member[];
   membersError?: string;
   removing?: Member;
-  /** The last one thrown out, until the password is changed. */
-  removed?: Member;
-
-  isChangingPassword = false;
-  passwordError?: string;
 
   constructor(
     private lists: ListsService,
@@ -83,11 +70,15 @@ export class ManageListComponent implements OnInit {
     if (!name) return;
 
     this.isRenaming = true;
-    this.lists.update(this.list, { name }).subscribe({
+    this.lists.rename(this.list, name).subscribe({
       next: (list) => {
         this.isRenaming = false;
         this.name = list.name;
-        this.notify(`Ara la llista es diu "${list.name}"`);
+        this.messageService.add({
+          severity: 'success',
+          detail: `Ara la llista es diu "${list.name}"`,
+          life: 5000,
+        });
       },
       error: (err: HttpErrorResponse) => {
         this.isRenaming = false;
@@ -118,7 +109,6 @@ export class ManageListComponent implements OnInit {
         this.lists.removeMember(this.list, member).subscribe({
           next: () => {
             this.removing = undefined;
-            this.removed = member;
             this.members = this.members?.filter((m) => m !== member);
           },
           error: (err: HttpErrorResponse) => {
@@ -127,30 +117,5 @@ export class ManageListComponent implements OnInit {
           },
         });
       });
-  }
-
-  focusPassword() {
-    this.passwordElement.nativeElement.querySelector('input')?.focus();
-  }
-
-  changePassword(password: string) {
-    this.isChangingPassword = true;
-    this.passwordError = undefined;
-    this.lists.update(this.list, { password }).subscribe({
-      next: () => {
-        this.isChangingPassword = false;
-        this.removed = undefined;
-        this.passwordForm.formGroup.reset();
-        this.notify('Contrasenya canviada');
-      },
-      error: (err: HttpErrorResponse) => {
-        this.isChangingPassword = false;
-        this.passwordError = message(err);
-      },
-    });
-  }
-
-  private notify(detail: string) {
-    this.messageService.add({ severity: 'success', detail, life: 5000 });
   }
 }

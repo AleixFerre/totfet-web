@@ -1,45 +1,28 @@
-<svg
-  class="qr"
-  [attr.viewBox]="'0 0 ' + qrSize + ' ' + qrSize"
-  shape-rendering="crispEdges"
-  role="img"
-  aria-label="Codi QR amb l'enllaç per unir-se a la llista"
->
-  <path [attr.d]="qrPath" />
-</svg>
+@if (link) {
+  <svg
+    class="qr"
+    [attr.viewBox]="'0 0 ' + qrSize + ' ' + qrSize"
+    shape-rendering="crispEdges"
+    role="img"
+    aria-label="Codi QR amb l'enllaç per unir-se a la llista"
+  >
+    <path [attr.d]="qrPath" />
+  </svg>
 
-<p class="link">{{ link }}</p>
-
-@if (password !== undefined) {
-  <div class="password">
-    <span class="label">Contrasenya:</span>
-    <span class="value">{{ password }}</span>
+  <div class="actions">
     <p-button
+      label="Copiar l'enllaç"
       icon="pi pi-copy"
-      [text]="true"
-      ariaLabel="Copiar la contrasenya"
-      (onClick)="copy(password, 'Contrasenya copiada')"
+      [outlined]="canShare"
+      (onClick)="copy()"
     />
+    @if (canShare) {
+      <p-button label="Compartir" icon="pi pi-share-alt" (onClick)="share()" />
+    }
   </div>
-
-  <p-message severity="info">
-    Qui tingui l'enllaç o el QR podrà entrar a la llista.
-  </p-message>
+} @else if (error) {
+  <p-message severity="error">{{ error }}</p-message>
+  <p-button label="Tornar-ho a provar" fluid (onClick)="load()" />
 } @else {
-  <p-message severity="info">
-    L'enllaç no porta la contrasenya, perquè aquest dispositiu no la té guardada.
-    Si la saps, prem "Unir-me" i torna a entrar a la llista perquè la recordi.
-  </p-message>
+  <p-progressbar mode="indeterminate" [style]="{ height: '4px' }" />
 }
-
-<div class="actions">
-  <p-button
-    label="Copiar l'enllaç"
-    icon="pi pi-copy"
-    [outlined]="canShare"
-    (onClick)="copy(link, 'Enllaç copiat')"
-  />
-  @if (canShare) {
-    <p-button label="Compartir" icon="pi pi-share-alt" (onClick)="share()" />
-  }
-</div>

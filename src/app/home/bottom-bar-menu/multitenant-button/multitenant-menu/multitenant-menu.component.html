@@ -57,13 +57,6 @@
 
     <div class="actions">
       <p-button label="Crear" icon="pi pi-plus" fluid (onClick)="view = 'create'" />
-      <p-button
-        label="Unir-me"
-        icon="pi pi-users"
-        [outlined]="true"
-        fluid
-        (onClick)="view = 'join'"
-      />
     </div>
 
     <div class="session">
@@ -82,7 +75,7 @@
   @case ('manage') {
     <app-manage-list [list]="opened!" />
   }
-  @default {
-    <app-list-form [mode]="view" (done)="done.emit()" />
+  @case ('create') {
+    <app-create-list (done)="done.emit()" />
   }
 }

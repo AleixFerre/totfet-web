@@ -1,0 +1,19 @@
+<form (ngSubmit)="submit()">
+  <p-floatlabel>
+    <input
+      pInputText
+      id="new-list-name"
+      name="name"
+      type="text"
+      autocomplete="off"
+      fluid
+      [maxlength]="nameMaxLength"
+      [(ngModel)]="name"
+    />
+    <label for="new-list-name">Nom de la llista</label>
+  </p-floatlabel>
+  @if (error) {
+    <p-message severity="error">{{ error }}</p-message>
+  }
+  <p-button type="submit" label="Crear la llista" fluid [loading]="isBusy" />
+</form>

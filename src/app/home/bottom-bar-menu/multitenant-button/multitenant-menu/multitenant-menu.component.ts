@@ -12,14 +12,14 @@ import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 import { RadioButtonModule } from '@openng/optimus-ui/radiobutton';
 import { filter, switchMap } from 'rxjs';
 import { SessionService } from '../../../../auth/session.service';
-import { ListFormComponent } from '../../../../lists/list-form/list-form.component';
+import { CreateListComponent } from '../../../../lists/create-list/create-list.component';
 import { ListsService } from '../../../../lists/lists.service';
 import { ManageListComponent } from '../../../../lists/manage-list/manage-list.component';
 import { ShareListComponent } from '../../../../lists/share-list/share-list.component';
 import { List } from '../../../../shared/list.model';
 import { LeaveListComponent } from '../../../../shared/popup/leave-list/leave-list.component';
 
-type View = 'lists' | 'create' | 'join' | 'share' | 'manage';
+type View = 'lists' | 'create' | 'share' | 'manage';
 
 @Component({
     selector: 'app-multitenant-menu',
@@ -27,7 +27,7 @@ type View = 'lists' | 'create' | 'join' | 'share' | 'manage';
         RadioButtonModule,
         FormsModule,
         ButtonModule,
-        ListFormComponent,
+        CreateListComponent,
         ManageListComponent,
         ShareListComponent,
     ],
@@ -56,8 +56,6 @@ export class MultitenantMenuComponent {
     switch (this.view) {
       case 'create':
         return 'Crear una llista';
-      case 'join':
-        return 'Unir-me a una llista';
       case 'share':
         return `Compartir "${this.opened?.name}"`;
       case 'manage':

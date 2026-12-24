@@ -57,33 +57,4 @@
       />
     }
   }
-  @if (removed) {
-    <p-message severity="warn">
-      Has tret "{{ removed.name }}" de la llista. Si en sap la contrasenya, pot
-      tornar a entrar-hi.
-    </p-message>
-    <p-button
-      label="Canviar la contrasenya"
-      icon="pi pi-key"
-      [outlined]="true"
-      fluid
-      (onClick)="focusPassword()"
-    />
-  }
-</section>
-
-<section>
-  <h4>Contrasenya</h4>
-  <p>
-    Si la canvies, els membres es queden a la llista, però els enllaços i els QR
-    que ja has compartit deixaran de funcionar.
-  </p>
-  <app-credentials-form
-    passwordLabel="Contrasenya nova"
-    [isNewPassword]="true"
-    submitLabel="Desar la contrasenya"
-    [isBusy]="isChangingPassword"
-    [error]="passwordError"
-    (submitted)="changePassword($event.password)"
-  />
 </section>

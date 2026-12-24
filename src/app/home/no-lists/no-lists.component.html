@@ -1,28 +1,9 @@
-@if (mode) {
-  <h2>{{ mode === 'create' ? 'Crear una llista' : 'Unir-me a una llista' }}</h2>
-  <app-list-form [mode]="mode" />
-  <p-button [text]="true" fluid label="Tornar" (onClick)="mode = undefined" />
-} @else {
-  <h2>Encara no tens cap llista</h2>
-  <p>Crea'n una de nova o uneix-te a la d'algú altre amb la seva contrasenya.</p>
-  <p-button
-    label="Crear una llista"
-    icon="pi pi-plus"
-    fluid
-    (onClick)="mode = 'create'"
-  />
-  <p-button
-    label="Unir-me a una llista"
-    icon="pi pi-users"
-    [outlined]="true"
-    fluid
-    (onClick)="mode = 'join'"
-  />
-  <p-button
-    label="Tancar la sessió"
-    [text]="true"
-    severity="secondary"
-    fluid
-    (onClick)="logOut()"
-  />
-}
+<h2>Crear una llista</h2>
+<app-create-list />
+<p-button
+  label="Tancar la sessió"
+  [text]="true"
+  severity="secondary"
+  fluid
+  (onClick)="logOut()"
+/>
