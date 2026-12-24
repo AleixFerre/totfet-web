@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+form,
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+// Headroom for the raised label, as in the credentials form.
+.input {
+  padding-top: 1.25rem;
+}
+
+h4,
+p {
+  margin: 0;
+}
+
+p,
+.admin {
+  color: var(--p-text-muted-color);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}

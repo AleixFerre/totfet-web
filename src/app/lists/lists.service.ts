@@ -11,7 +11,7 @@ import {
 import { SessionService } from '../auth/session.service';
 import { LOCAL_STORAGE_KEYS, url } from '../shared/globals';
 import { handlesErrors } from '../shared/http-errors';
-import { List, sortLists } from '../shared/list.model';
+import { List, Member, sortLists } from '../shared/list.model';
 import { listPasswords } from './list-passwords';
 
 /** Which list to join: its id, from an invitation, or its name. */
@@ -108,6 +108,46 @@ export class ListsService {
         this.reloadIfLoading();
       })
     );
+  }
+
+  /** Only for the admin, like the two below. */
+  public update(
+    list: List,
+    changes: { name?: string; password?: string }
+  ): Observable<List> {
+    return this.http
+      .put<List>(`${url}/lists/${list.id}`, changes, {
+        context: handlesErrors(),
+      })
+      .pipe(
+        takeUntil(this.loggedOut),
+        tap((updated) => {
+          if (changes.password) {
+            listPasswords.remember(list.id, changes.password);
+          }
+          // In place, because emitting the selected list again reloads its items.
+          const current = this.lists?.find((l) => l.id === list.id);
+          if (current) Object.assign(current, updated);
+          this.lists = this.lists && sortLists(this.lists);
+          this.reloadIfLoading();
+        })
+      );
+  }
+
+  public members(list: List): Observable<Member[]> {
+    return this.http
+      .get<Member[]>(`${url}/lists/${list.id}/members`, {
+        context: handlesErrors(),
+      })
+      .pipe(takeUntil(this.loggedOut));
+  }
+
+  public removeMember(list: List, member: Member): Observable<void> {
+    return this.http
+      .delete<void>(`${url}/lists/${list.id}/members/${member.id}`, {
+        context: handlesErrors(),
+      })
+      .pipe(takeUntil(this.loggedOut));
   }
 
   private add(list: List, password: string) {

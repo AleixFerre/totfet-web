@@ -168,6 +168,10 @@ h3 {
   width: 100%;
   max-width: var(--app-content-width);
   margin-inline: auto;
+  // It is anchored to the bottom, so anything taller than the screen would lose
+  // its top, close button included. With a limit its content scrolls instead.
+  max-height: 100vh;
+  max-height: 100dvh;
   // Keeps the last row of buttons clear of the iOS home indicator.
   padding-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -183,6 +187,12 @@ h3 {
 // wider than the screen with no way to scroll to its buttons.
 .p-dialog {
   max-width: calc(100vw - 2 * var(--app-gutter));
+}
+
+// The titles hold names that may be a single 50-character word.
+.p-dialog-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 // Aura's toast is a fixed 25rem (400px) — wider than most phones.

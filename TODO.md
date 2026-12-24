@@ -27,7 +27,7 @@
   - The search input cleared the filter on blur, which fired on the same tap that hit a card. Combined with `track $index`, the tapped button was reused for a different item and the click marked the wrong one as bought.
 - [x] BUG: You can enter decimals on the quantity and it breaks on the server.
 - [x] BUG: It does not show any alert when adding a new item that already exists in the bought list.
-- [ ] Edit the list name?
+- [x] Edit the list name?
 - [ ] Add custom tags to each item.
 - [ ] Title: Add the icon to the left and the name of the list to the center of the remaining space.
 - [ ] Posar un boto per descomprar un item
