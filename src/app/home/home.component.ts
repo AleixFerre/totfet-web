@@ -8,6 +8,7 @@ import { BottomBarMenuComponent } from './bottom-bar-menu/bottom-bar-menu.compon
 import { ItemsEditListComponent } from './items-edit-list/items-edit-list.component';
 import { ItemsListComponent } from './items-list/items-list.component';
 import { ItemsListService } from './items-list/items-list.service';
+import { LiveUpdatesService } from './live-updates.service';
 import { NoListsComponent } from './no-lists/no-lists.component';
 
 @Component({
@@ -35,11 +36,17 @@ export class HomeComponent {
 
   constructor(
     public itemsService: ItemsListService,
-    public lists: ListsService
+    public lists: ListsService,
+    private liveUpdates: LiveUpdatesService
   ) {}
 
   ngOnInit(): void {
     this.itemsService.refreshItems();
+    this.liveUpdates.start();
+  }
+
+  ngOnDestroy(): void {
+    this.liveUpdates.stop();
   }
 
   onChangeTab(value: string | number | undefined) {

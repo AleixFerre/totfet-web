@@ -4,6 +4,9 @@ export const url = USE_PROD
   ? 'https://tot-fet-backend-production.up.railway.app'
   : 'http://localhost:3000';
 
+/** Tells the server which changes come from here, so it doesn't announce them back. */
+export const CLIENT_ID = crypto.randomUUID();
+
 export const LOCAL_STORAGE_KEYS = {
   SELECTED_TAB: 'selected-tab',
   SESSION: 'session',

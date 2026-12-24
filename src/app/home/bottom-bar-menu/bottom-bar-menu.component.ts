@@ -4,7 +4,6 @@ import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { NewItemComponent } from '../items-edit-list/new-item/new-item.component';
 import { CategoriesMenuComponent } from './categories-menu/categories-menu.component';
 import { MultitenantButtonComponent } from './multitenant-button/multitenant-button.component';
-import { ReloadButtonComponent } from './reload-button/reload-button.component';
 import { SearchBarComponent } from './search-bar/search-bar.component';
 
 @Component({
@@ -13,7 +12,6 @@ import { SearchBarComponent } from './search-bar/search-bar.component';
         DrawerModule,
         ButtonModule,
         SearchBarComponent,
-        ReloadButtonComponent,
         MultitenantButtonComponent,
         NewItemComponent,
         CategoriesMenuComponent,
