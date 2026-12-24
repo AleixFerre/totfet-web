@@ -1,7 +1,8 @@
+@let colors = categoryColors | async;
 @if (groups | async; as groups) {
   @for (group of groups; track group.id) {
     @if (group.title) {
-      <h4 class="group-title">
+      <h4 class="group-title" [style.color]="group.color">
         @if (group.icon) {
           <app-icon [name]="group.icon" />
         }
@@ -10,7 +11,7 @@
     }
     @for (item of group.items; track item.id) {
       <app-swipe (swiped)="manageClicked(item, CardAction.ShoppingCart)">
-        <app-card [item]="item" [actions]="CardActions" [actionsOnFocus]="true" (onClick)="manageClicked(item, $event)"></app-card>
+        <app-card [item]="item" [color]="colors?.get(item.categoryId)" [actions]="CardActions" [actionsOnFocus]="true" (onClick)="manageClicked(item, $event)"></app-card>
       </app-swipe>
     }
   } @empty {

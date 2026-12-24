@@ -37,6 +37,7 @@ export class ItemsEditListComponent {
   openItems = this.itemsService.openItems;
   openGroups = this.itemsService.openGroups;
   closedItems = this.itemsService.closedItems;
+  categoryColors = this.itemsService.categoryColors;
 
   /** Drawer state, replacing the imperative MatBottomSheet.open() calls. */
   editorOpen = false;
