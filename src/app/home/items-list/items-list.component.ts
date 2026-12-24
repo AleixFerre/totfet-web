@@ -4,6 +4,7 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { Observable } from 'rxjs';
 import { CardComponent } from '../../shared/card/card.component';
 import { CardAction } from '../../shared/card/card.model';
+import { ItemGroup } from './category.model';
 import { ItemsListService } from './items-list.service';
 import { Item } from './items.model';
 
@@ -15,7 +16,7 @@ import { Item } from './items.model';
     styleUrl: './items-list.component.scss'
 })
 export class ItemsListComponent {
-  items: Observable<Item[]> = this.itemsService.openItems;
+  groups: Observable<ItemGroup[]> = this.itemsService.openGroups;
 
   readonly CardActions = [CardAction.ShoppingCart];
   readonly CardActionCallBack: Record<CardAction, Function> = {

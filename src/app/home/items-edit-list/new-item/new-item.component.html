@@ -67,6 +67,25 @@
     }
   </div>
 
+  <!-- Enter opens the dropdown and picks an option here, so it must not reach
+       the form's own handler and submit. -->
+  <div class="input" (keydown.enter)="$event.stopPropagation()">
+    <p-floatlabel>
+      <p-select
+        inputId="category"
+        formControlName="categoryId"
+        [options]="(categories | async) ?? []"
+        optionLabel="name"
+        optionValue="id"
+        [showClear]="true"
+        emptyMessage="Encara no hi ha cap categoria"
+        appendTo="body"
+        fluid
+      />
+      <label for="category">Categoria</label>
+    </p-floatlabel>
+  </div>
+
   @if (item) {
     <div class="checkbox">
       <p-toggleswitch inputId="closed" formControlName="closed" />

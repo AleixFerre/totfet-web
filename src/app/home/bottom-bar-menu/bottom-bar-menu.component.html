@@ -2,6 +2,13 @@
   <app-search-bar></app-search-bar>
   <app-reload-button></app-reload-button>
   <app-multitenant-button></app-multitenant-button>
+  <p-button
+    [text]="true"
+    [rounded]="true"
+    icon="pi pi-tags"
+    ariaLabel="Categories"
+    (onClick)="categoriesOpen = true"
+  />
   <div class="divider"></div>
   <p-button
     [text]="true"
@@ -35,5 +42,16 @@
 >
   @if (addOpen) {
     <app-new-item (done)="addOpen = false" />
+  }
+</p-drawer>
+
+<p-drawer
+  position="bottom"
+  appendTo="body"
+  [(visible)]="categoriesOpen"
+  [style]="{ height: 'auto' }"
+>
+  @if (categoriesOpen) {
+    <app-categories-menu />
   }
 </p-drawer>

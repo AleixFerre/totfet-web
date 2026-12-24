@@ -8,4 +8,5 @@ export const LOCAL_STORAGE_KEYS = {
   SELECTED_TAB: 'selected-tab',
   AUTHORIZATION: 'Authorization',
   LISTS: 'lists',
+  GROUP_BY_CATEGORY: 'group-by-category',
 };
