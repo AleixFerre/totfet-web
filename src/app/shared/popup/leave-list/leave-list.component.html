@@ -1,0 +1,14 @@
+<p>
+  La llista no s'esborra, però <b>per tornar-hi necessitaràs la seva
+  contrasenya</b>.
+</p>
+
+<div class="actions">
+  <p-button label="No, gràcies" [text]="true" (onClick)="onNoClick()" />
+  <p-button
+    label="Sortir de la llista"
+    [text]="true"
+    severity="danger"
+    (onClick)="onYesClick()"
+  />
+</div>

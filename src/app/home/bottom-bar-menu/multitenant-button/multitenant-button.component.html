@@ -2,14 +2,12 @@
   [text]="true"
   [rounded]="true"
   icon="pi pi-list"
-  ariaLabel="Open multitenant menu"
+  ariaLabel="Llistes"
   (onClick)="openMenu()"
 />
 
 <!-- Replaces MatBottomSheet.open(MultitenantMenuComponent). The menu emits
-     `done` both when a list is picked and when the add-list dialog logs out,
-     which is what used to happen via the MatBottomSheetRef threaded through
-     MAT_DIALOG_DATA. -->
+     `done` when a list is picked, created or joined, and when logging out. -->
 <!-- appendTo="body": this sits inside the fixed, z-indexed bottom bar, whose
      stacking context would otherwise trap the drawer under the overlay mask. -->
 <p-drawer

@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+// Same frame as the login page, which often comes right before this one.
+.centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--app-gutter);
+  padding-bottom: calc(var(--app-gutter) + env(safe-area-inset-bottom, 0px));
+}
+
+.title {
+  margin: 0 0 1.5rem;
+  text-align: center;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 22rem;
+}
+
+.text {
+  margin: 0;
+}
+
+.name {
+  margin: 0 0 0.5rem;
+  color: var(--p-primary-color);
+  overflow-wrap: anywhere;
+}

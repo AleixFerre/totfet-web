@@ -46,22 +46,15 @@
   }
 }
 
-.input {
-  // Fluid on a phone, capped at a comfortable field width on anything larger —
-  // the old `width: 90%` left a 10% gutter on a 320px screen and a 100px one on
-  // a laptop.
+// Fluid on a phone, capped at a comfortable field width on anything larger.
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   width: 100%;
   max-width: 22rem;
-  // Aura's default `over` float label sits above the field's top edge when
-  // raised, so each field needs headroom to avoid clipping.
-  padding-top: 0.75rem;
-  margin-bottom: 0.25rem;
 }
 
-// Full-width primary action: on a phone the CTA should be as wide as the fields
-// it submits, and `fluid` on the button makes the inner <button> follow.
-.submit {
-  width: 100%;
-  max-width: 22rem;
-  margin-top: 0.75rem;
+.subtitle {
+  margin: 0.5rem 0 0;
 }

@@ -1,0 +1,28 @@
+<div class="centered">
+  <h1 class="title">Tot Fet</h1>
+
+  <div class="content">
+    @if (!invitation) {
+      <p class="text">Aquest enllaç d'invitació no és vàlid. Demana'n un de nou.</p>
+    } @else if (joined; as list) {
+      <p class="text">Ja formes part d'aquesta llista:</p>
+      <h2 class="name">{{ list.name }}</h2>
+      <p-button label="Obrir la llista" fluid (onClick)="open(list)" />
+    } @else {
+      <p class="text">T'han convidat a la llista:</p>
+      <h2 class="name">{{ invitation.name || 'Sense nom' }}</h2>
+      <app-list-form
+        mode="join"
+        [invitedTo]="invitation.id"
+        (done)="goHome()"
+      />
+    }
+
+    <p-button
+      [text]="true"
+      fluid
+      label="Anar a les meves llistes"
+      (onClick)="goHome()"
+    />
+  </div>
+</div>

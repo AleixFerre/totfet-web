@@ -2,7 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import {
   BehaviorSubject,
+  MonoTypeOperatorFunction,
   Observable,
+  Subscription,
   catchError,
   combineLatest,
   forkJoin,
@@ -11,7 +13,9 @@ import {
   tap,
   throwError,
 } from 'rxjs';
+import { ListsService } from '../../lists/lists.service';
 import { LOCAL_STORAGE_KEYS, url } from '../../shared/globals';
+import { List } from '../../shared/list.model';
 import {
   Category,
   flatGroup,
@@ -61,13 +65,26 @@ export class ItemsListService {
     ),
   );
 
-  public isLoading = true;
+  private isBusy = false;
+  private listId?: number;
+  /** Changes whenever another list is shown, even when coming back to one. */
+  private listVersion = 0;
+  private loading?: Subscription;
+
+  public get isLoading(): boolean {
+    return this.isBusy || this.lists.isLoading;
+  }
 
   public get hasNothingToShow(): boolean {
     return this.isLoading && this._items.value.length === 0;
   }
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private lists: ListsService,
+  ) {
+    this.lists.selectedChanges.subscribe((list) => this.showList(list));
+  }
 
   public getAllItemNames(): string[] {
     return Array.from(new Set(this._items.value.map((i) => i.name)));
@@ -77,18 +94,55 @@ export class ItemsListService {
     this._search.next(searchValue);
   }
 
+  /**
+   * Reloads the lists first: the user may have joined or left some on another
+   * device. That emits the selected one, which loads its contents.
+   */
   public refreshItems(): void {
-    this.isLoading = true;
-    forkJoin({
+    this.lists.load();
+  }
+
+  private showList(list: List | undefined): void {
+    // An answer still on its way could belong to the previous list.
+    this.loading?.unsubscribe();
+
+    if (list?.id !== this.listId) {
+      this.listId = list?.id;
+      this.listVersion++;
+      this._items.next([]);
+      this._categories.next([]);
+    }
+
+    this.isBusy = list !== undefined;
+    if (!list) return;
+
+    this.loading = forkJoin({
       items: this.http.get<Item[]>(`${url}/items`),
       // The list is still usable without its categories.
       categories: this.http
         .get<Category[]>(`${url}/categories`)
         .pipe(catchError(() => of([]))),
-    }).subscribe(({ items, categories }) => {
-      this.isLoading = false;
-      this._categories.next(sortCategories(categories));
-      this._items.next(items);
+    }).subscribe({
+      next: ({ items, categories }) => {
+        this.isBusy = false;
+        this._categories.next(sortCategories(categories));
+        this._items.next(items);
+      },
+      // The interceptor has already shown it.
+      error: () => (this.isBusy = false),
+    });
+  }
+
+  /**
+   * Applies the result of a change unless another list has been shown since the
+   * request was made. The request itself is not cancelled, so it isn't lost.
+   */
+  private applyToSameList<T>(
+    apply: (value: T) => void,
+  ): MonoTypeOperatorFunction<T> {
+    const version = this.listVersion;
+    return tap((value) => {
+      if (version === this.listVersion) apply(value);
     });
   }
 
@@ -105,7 +159,7 @@ export class ItemsListService {
 
   public addCategory(name: string): Observable<Category> {
     return this.http.post<Category>(`${url}/categories`, { name }).pipe(
-      tap((category) => {
+      this.applyToSameList((category) => {
         this._categories.next(
           sortCategories([...this._categories.value, category]),
         );
@@ -115,7 +169,7 @@ export class ItemsListService {
 
   public renameCategory(id: number, name: string): Observable<Category> {
     return this.http.put<Category>(`${url}/categories`, { id, name }).pipe(
-      tap((category) => {
+      this.applyToSameList((category) => {
         this._categories.next(
           sortCategories(
             this._categories.value.map((c) => (c.id === id ? category : c)),
@@ -128,7 +182,7 @@ export class ItemsListService {
   /** The items in the category are kept, without one. */
   public removeCategory(id: number): Observable<void> {
     return this.http.delete<void>(`${url}/categories/${id}`).pipe(
-      tap(() => {
+      this.applyToSameList(() => {
         this._categories.next(
           this._categories.value.filter((c) => c.id !== id),
         );
@@ -142,15 +196,15 @@ export class ItemsListService {
   }
 
   public addItem(item: Partial<Item>): Observable<Item> {
-    this.isLoading = true;
+    this.isBusy = true;
 
     const itemFound = this._items.value.find((i) => i.name === item.name);
 
     if (!itemFound) {
       return this.http.post<Item>(`${url}/items`, item).pipe(
-        tap((newItem) => {
+        this.applyToSameList((newItem) => {
           this._items.next([...this._items.value, newItem]);
-          this.isLoading = false;
+          this.isBusy = false;
         }),
       );
     }
@@ -170,37 +224,37 @@ export class ItemsListService {
   }
 
   public editItem(item: Partial<Item>): Observable<Item> {
-    this.isLoading = true;
+    this.isBusy = true;
     return this.http.put<Item>(`${url}/items`, item).pipe(
-      tap((newItem) => {
+      this.applyToSameList((newItem) => {
         const list = [...this._items.value];
         const index = list.findIndex((i) => i.id === item.id);
         list[index] = newItem;
         this._items.next(list);
-        this.isLoading = false;
+        this.isBusy = false;
       }),
     );
   }
 
   public removeClosed(): Observable<void> {
-    this.isLoading = true;
+    this.isBusy = true;
     return this.http.delete<void>(`${url}/items/closed`).pipe(
-      tap(() => {
+      this.applyToSameList(() => {
         this._items.next(this._items.value.filter((i) => !i.closed));
-        this.isLoading = false;
+        this.isBusy = false;
       }),
     );
   }
 
   public removeItem(item: Item): Observable<void> {
-    this.isLoading = true;
+    this.isBusy = true;
     return this.http.delete<void>(`${url}/items/${item.id}`).pipe(
-      tap(() => {
+      this.applyToSameList(() => {
         const list = [...this._items.value];
         const index = list.findIndex((i) => i.id === item.id);
         list.splice(index, 1);
         this._items.next(list);
-        this.isLoading = false;
+        this.isBusy = false;
       }),
     );
   }

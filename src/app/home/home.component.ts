@@ -1,12 +1,14 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { ProgressBarModule } from '@openng/optimus-ui/progressbar';
 import { TabsModule } from '@openng/optimus-ui/tabs';
+import { ListsService } from '../lists/lists.service';
 import { LOCAL_STORAGE_KEYS } from '../shared/globals';
-import { List, listFromArray } from '../shared/list.model';
 import { BottomBarMenuComponent } from './bottom-bar-menu/bottom-bar-menu.component';
 import { ItemsEditListComponent } from './items-edit-list/items-edit-list.component';
 import { ItemsListComponent } from './items-list/items-list.component';
 import { ItemsListService } from './items-list/items-list.service';
+import { NoListsComponent } from './no-lists/no-lists.component';
 
 @Component({
     selector: 'app-home',
@@ -14,6 +16,8 @@ import { ItemsListService } from './items-list/items-list.service';
         ItemsListComponent,
         ItemsEditListComponent,
         BottomBarMenuComponent,
+        NoListsComponent,
+        ButtonModule,
         TabsModule,
         ProgressBarModule,
     ],
@@ -28,36 +32,18 @@ export class HomeComponent {
    * MatTabChangeEvent.index used to persist.
    */
   selectedTab = localStorage.getItem(LOCAL_STORAGE_KEYS.SELECTED_TAB) ?? '0';
-  lists: List[] = JSON.parse(
-    localStorage.getItem(LOCAL_STORAGE_KEYS.LISTS) || '[]'
-  );
 
-  constructor(public itemsService: ItemsListService) {}
+  constructor(
+    public itemsService: ItemsListService,
+    public lists: ListsService
+  ) {}
 
   ngOnInit(): void {
     this.itemsService.refreshItems();
-    this.defaultListSetup();
   }
 
   onChangeTab(value: string | number | undefined) {
     this.selectedTab = String(value);
     localStorage.setItem(LOCAL_STORAGE_KEYS.SELECTED_TAB, this.selectedTab);
-  }
-
-  private defaultListSetup() {
-    const newList = listFromArray(
-      localStorage.getItem(LOCAL_STORAGE_KEYS.AUTHORIZATION)!.split(':')
-    );
-
-    if (!this.lists.find((list) => list.name === newList.name)) {
-      this.lists.push({
-        name: newList.name,
-        password: newList.password,
-      });
-      localStorage.setItem(
-        LOCAL_STORAGE_KEYS.LISTS,
-        JSON.stringify(this.lists)
-      );
-    }
   }
 }
