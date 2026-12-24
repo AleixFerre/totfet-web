@@ -25,6 +25,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { AutoCompleteCompleteEvent } from '@openng/optimus-ui/types/autocomplete';
+import { IconComponent } from '../../../shared/icon/icon.component';
 import { ItemsListService } from '../../items-list/items-list.service';
 import { Item } from '../../items-list/items.model';
 
@@ -42,6 +43,7 @@ import { Item } from '../../items-list/items.model';
         SelectModule,
         AsyncPipe,
         AutoCompleteModule,
+        IconComponent,
     ],
     templateUrl: './new-item.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

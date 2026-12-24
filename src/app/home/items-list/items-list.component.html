@@ -1,7 +1,12 @@
 @if (groups | async; as groups) {
   @for (group of groups; track group.id) {
     @if (group.title) {
-      <h4 class="group-title">{{ group.title }} ({{ group.items.length }})</h4>
+      <h4 class="group-title">
+        @if (group.icon) {
+          <app-icon [name]="group.icon" />
+        }
+        {{ group.title }} ({{ group.items.length }})
+      </h4>
     }
     @for (item of group.items; track item.id) {
       <app-swipe (swiped)="manageClicked(item, CardAction.ShoppingCart)">

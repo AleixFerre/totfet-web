@@ -5,12 +5,15 @@ export const CATEGORY_NAME_MAX_LENGTH = 50;
 export interface Category {
   id: number;
   name: string;
+  /** The name of a Material Symbol. */
+  icon?: string | null;
 }
 
 /** A run of cards. The heading is absent when the list is shown flat. */
 export interface ItemGroup {
   id: number | null;
   title?: string;
+  icon?: string | null;
   items: Item[];
 }
 
@@ -27,6 +30,7 @@ export function groupItems(items: Item[], categories: Category[]): ItemGroup[] {
     .map((category) => ({
       id: category.id,
       title: category.name,
+      icon: category.icon,
       items: items.filter((item) => item.categoryId === category.id),
     }))
     .filter((group) => group.items.length > 0);

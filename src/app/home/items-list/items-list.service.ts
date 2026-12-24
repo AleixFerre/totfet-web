@@ -208,8 +208,8 @@ export class ItemsListService {
     );
   }
 
-  public addCategory(name: string): Observable<Category> {
-    return this.saveChange(this.http.post<Category>(`${url}/categories`, { name })).pipe(
+  public addCategory(name: string, icon: string | null = null): Observable<Category> {
+    return this.saveChange(this.http.post<Category>(`${url}/categories`, { name, icon })).pipe(
       this.applyToSameList((category) => {
         this._categories.next(
           sortCategories([...this._categories.value, category]),
@@ -218,8 +218,8 @@ export class ItemsListService {
     );
   }
 
-  public renameCategory(id: number, name: string): Observable<Category> {
-    return this.saveChange(this.http.put<Category>(`${url}/categories`, { id, name })).pipe(
+  public updateCategory(id: number, name: string, icon: string | null): Observable<Category> {
+    return this.saveChange(this.http.put<Category>(`${url}/categories`, { id, name, icon })).pipe(
       this.applyToSameList((category) => {
         this._categories.next(
           sortCategories(

@@ -94,4 +94,20 @@ describe('ItemsListService', () => {
     answer('paper');
     expect([items, categories]).toEqual([['paper'], ['paper-cat']]);
   });
+
+  it('saves the icon of a category', () => {
+    lists.select(casa);
+    answer('pa');
+    let icon: string | null | undefined;
+    service.openGroups.subscribe(([group]) => (icon = group?.icon));
+
+    service.updateCategory(1, 'Forn', 'bakery_dining').subscribe();
+    const request = backend.expectOne({ method: 'PUT', url: `${url}/categories` });
+    expect(request.request.body).toEqual({ id: 1, name: 'Forn', icon: 'bakery_dining' });
+    service.editItem({ id: 1, categoryId: 1 }).subscribe();
+    backend.expectOne({ method: 'PUT', url: `${url}/items` }).flush({ ...item(1, 'pa'), categoryId: 1 });
+    request.flush({ id: 1, name: 'Forn', icon: 'bakery_dining' });
+
+    expect(icon).toBe('bakery_dining');
+  });
 });
