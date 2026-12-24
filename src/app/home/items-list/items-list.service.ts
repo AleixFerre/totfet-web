@@ -5,11 +5,19 @@ import {
   Observable,
   catchError,
   combineLatest,
+  forkJoin,
   map,
+  of,
   tap,
   throwError,
 } from 'rxjs';
-import { url } from '../../shared/globals';
+import { LOCAL_STORAGE_KEYS, url } from '../../shared/globals';
+import {
+  Category,
+  flatGroup,
+  groupItems,
+  sortCategories,
+} from './category.model';
 import { Item } from './items.model';
 
 @Injectable({
@@ -18,6 +26,14 @@ import { Item } from './items.model';
 export class ItemsListService {
   private _items: BehaviorSubject<Item[]> = new BehaviorSubject<Item[]>([]);
   private _search: BehaviorSubject<string> = new BehaviorSubject<string>('');
+  private _categories = new BehaviorSubject<Category[]>([]);
+  /** Grouped unless it was turned off on this device. */
+  private _grouped = new BehaviorSubject<boolean>(
+    localStorage.getItem(LOCAL_STORAGE_KEYS.GROUP_BY_CATEGORY) !== 'false',
+  );
+
+  public categories = this._categories.asObservable();
+  public grouped = this._grouped.asObservable();
 
   public items = combineLatest([
     this._items.asObservable(),
@@ -33,6 +49,16 @@ export class ItemsListService {
   );
   public closedItems = this.items.pipe(
     map((items) => items.filter((i) => i.closed)),
+  );
+
+  public openGroups = combineLatest([
+    this.openItems,
+    this._categories,
+    this._grouped,
+  ]).pipe(
+    map(([items, categories, grouped]) =>
+      grouped ? groupItems(items, categories) : flatGroup(items),
+    ),
   );
 
   public isLoading = true;
@@ -53,10 +79,66 @@ export class ItemsListService {
 
   public refreshItems(): void {
     this.isLoading = true;
-    this.http.get<Item[]>(`${url}/items`).subscribe((items) => {
+    forkJoin({
+      items: this.http.get<Item[]>(`${url}/items`),
+      // The list is still usable without its categories.
+      categories: this.http
+        .get<Category[]>(`${url}/categories`)
+        .pipe(catchError(() => of([]))),
+    }).subscribe(({ items, categories }) => {
       this.isLoading = false;
-      return this._items.next(items);
+      this._categories.next(sortCategories(categories));
+      this._items.next(items);
     });
+  }
+
+  public setGrouped(grouped: boolean): void {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.GROUP_BY_CATEGORY, String(grouped));
+    this._grouped.next(grouped);
+  }
+
+  public isCategoryNameTaken(name: string, exceptId?: number): boolean {
+    return this._categories.value.some(
+      (c) => c.id !== exceptId && c.name.toLowerCase() === name.toLowerCase(),
+    );
+  }
+
+  public addCategory(name: string): Observable<Category> {
+    return this.http.post<Category>(`${url}/categories`, { name }).pipe(
+      tap((category) => {
+        this._categories.next(
+          sortCategories([...this._categories.value, category]),
+        );
+      }),
+    );
+  }
+
+  public renameCategory(id: number, name: string): Observable<Category> {
+    return this.http.put<Category>(`${url}/categories`, { id, name }).pipe(
+      tap((category) => {
+        this._categories.next(
+          sortCategories(
+            this._categories.value.map((c) => (c.id === id ? category : c)),
+          ),
+        );
+      }),
+    );
+  }
+
+  /** The items in the category are kept, without one. */
+  public removeCategory(id: number): Observable<void> {
+    return this.http.delete<void>(`${url}/categories/${id}`).pipe(
+      tap(() => {
+        this._categories.next(
+          this._categories.value.filter((c) => c.id !== id),
+        );
+        this._items.next(
+          this._items.value.map((i) =>
+            i.categoryId === id ? { ...i, categoryId: null } : i,
+          ),
+        );
+      }),
+    );
   }
 
   public addItem(item: Partial<Item>): Observable<Item> {
@@ -72,6 +154,9 @@ export class ItemsListService {
         }),
       );
     }
+
+    // Adding an existing item without picking a category keeps the one it has.
+    item = { ...item, categoryId: item.categoryId ?? itemFound.categoryId };
 
     if (itemFound.closed) {
       return this.editItem({ ...item, id: itemFound.id });

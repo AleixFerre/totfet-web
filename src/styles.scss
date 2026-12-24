@@ -129,6 +129,15 @@ h3 {
   font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.35rem);
 }
 
+// Category heading between the cards of both lists. It spans every column once
+// the lists become a grid.
+.group-title {
+  grid-column: 1 / -1;
+  margin: 0.5rem 0 0;
+  color: var(--p-primary-color);
+  font-size: 0.9375rem;
+}
+
 // ---------------------------------------------------------------------------
 // Touch targets
 // ---------------------------------------------------------------------------

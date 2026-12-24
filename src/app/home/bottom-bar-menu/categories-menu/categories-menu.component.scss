@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+h3 {
+  margin-top: 0;
+}
+
+.toggle,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.toggle label {
+  cursor: pointer;
+}
+
+.rows {
+  margin: 0.75rem 0;
+  // A long list scrolls by itself, so the "add" row below stays reachable.
+  max-height: 45vh;
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+
+// `min-width: 0` lets a long name or the input shrink instead of pushing the
+// buttons off a 320px screen.
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  margin: 0;
+  color: var(--p-text-muted-color);
+}
+
+.row:last-child {
+  margin-bottom: 0.5rem;
+}

@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -21,6 +22,7 @@ import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 import { FloatLabelModule } from '@openng/optimus-ui/floatlabel';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { SelectModule } from '@openng/optimus-ui/select';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { AutoCompleteCompleteEvent } from '@openng/optimus-ui/types/autocomplete';
 import { ItemsListService } from '../../items-list/items-list.service';
@@ -37,6 +39,8 @@ import { Item } from '../../items-list/items.model';
         MessageModule,
         CheckboxModule,
         ToggleSwitchModule,
+        SelectModule,
+        AsyncPipe,
         AutoCompleteModule,
     ],
     templateUrl: './new-item.component.html',
@@ -65,11 +69,13 @@ export class NewItemComponent implements OnInit {
       Validators.min(1),
       Validators.max(100),
     ]),
+    categoryId: new FormControl<number | null>(null),
     closed: new FormControl<boolean>(false),
   });
 
   @ViewChild(AutoComplete) nameInput!: AutoComplete;
 
+  categories = this.itemService.categories;
   filteredItems: string[] = [];
   private allItemNames = this.itemService.getAllItemNames();
 
@@ -84,6 +90,7 @@ export class NewItemComponent implements OnInit {
     this.itemForm.setValue({
       name: this.item?.name ?? '',
       amount: this.item?.amount ?? 1,
+      categoryId: this.item?.categoryId ?? null,
       closed: this.item?.closed ?? false,
     });
   }
@@ -132,8 +139,10 @@ export class NewItemComponent implements OnInit {
       this.done.emit();
     } else {
       this.nameInput?.inputEL?.nativeElement.focus();
+      // The category is kept: consecutive items often share it.
+      const { categoryId } = this.itemForm.getRawValue();
       this.itemForm.reset();
-      this.itemForm.setValue({ name: '', amount: 1, closed: false });
+      this.itemForm.setValue({ name: '', amount: 1, categoryId, closed: false });
     }
   }
 }
