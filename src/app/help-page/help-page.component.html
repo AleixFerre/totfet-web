@@ -11,15 +11,42 @@
     [(ngModel)]="device"
     [allowEmpty]="false"
     ariaLabel="Dispositiu"
-    fluid
   />
 
-  <div class="scenes" [class.computers]="!isPhone(device)">
-    @for (scene of scenes; track scene.name) {
-      <section>
-        <h4><app-icon [name]="scene.icon" /> {{ scene.title }}</h4>
-        <app-help-scene [scene]="scene.name" [device]="device" />
-      </section>
+  <ol>
+    @for (item of steps; track item.scene) {
+      <li [class.reached]="$index <= step">
+        <button
+          type="button"
+          [attr.aria-current]="$index === step ? 'step' : null"
+          (click)="step = $index"
+        >
+          <span class="circle"><app-icon [name]="item.icon" /></span>
+          {{ item.title }}
+        </button>
+      </li>
     }
+  </ol>
+
+  <!-- A new drawing for each step, so that nothing moves from one to the next. -->
+  @for (item of [steps[step]]; track item.scene) {
+    <app-help-scene [scene]="item.scene" [device]="device" />
+  }
+
+  <div class="actions">
+    <p-button
+      label="Enrere"
+      icon="pi pi-arrow-left"
+      [text]="true"
+      [disabled]="step === 0"
+      (onClick)="step = step - 1"
+    />
+    <p-button
+      label="Següent"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      [disabled]="step === steps.length - 1"
+      (onClick)="step = step + 1"
+    />
   </div>
 </div>
