@@ -6,8 +6,8 @@ svg {
   display: block;
   width: 100%;
   max-width: 18rem;
-  // Whole on the screen, also with the phone on its side.
-  max-height: max(18rem, 75dvh);
+  // Fits between the steps and the buttons, unless the screen is too low.
+  max-height: max(16rem, 100dvh - 18.5rem);
   margin-inline: auto;
   user-select: none;
 
