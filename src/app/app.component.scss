@@ -1,0 +1,17 @@
+.update {
+  position: fixed;
+  z-index: 2000;
+  top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background-color: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+}

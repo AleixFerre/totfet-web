@@ -6,3 +6,10 @@
 <p-toast position="top-center" />
 
 <router-outlet></router-outlet>
+
+@if (updates.isReady()) {
+  <div class="update" role="status">
+    <span>Hi ha una versió nova</span>
+    <p-button label="Actualitzar" size="small" (onClick)="updates.reload()" />
+  </div>
+}
