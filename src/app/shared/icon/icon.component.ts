@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 
 /** Without the font, an icon would be shown as its name. */
-const isFontLoaded = signal(false);
+export const isIconFontLoaded = signal(false);
 
 /** An icon of Material Symbols. Without a name it only takes up its space. */
 @Component({
@@ -20,7 +20,7 @@ const isFontLoaded = signal(false);
 })
 export class IconComponent {
   readonly name = input<string | null>();
-  protected readonly isFontLoaded = isFontLoaded;
+  protected readonly isFontLoaded = isIconFontLoaded;
 
   constructor() {
     // The styles that declare the font are not in the page until then.
@@ -28,7 +28,7 @@ export class IconComponent {
       // Not available in the tests.
       document.fonts
         ?.load('1em "Material Symbols Outlined"')
-        .then((fonts) => isFontLoaded.set(fonts.length > 0))
+        .then((fonts) => isIconFontLoaded.set(fonts.length > 0))
         .catch(() => {});
     });
   }

@@ -1,15 +1,25 @@
 <div class="header">
-    <a href="./" class="back-button">
-        <i class="pi pi-arrow-left"></i>
-    </a>
-         
-    <h3>Ajuda</h3>
+  <a href="./" class="back-button" aria-label="Tornar">
+    <i class="pi pi-arrow-left"></i>
+  </a>
+  <h3>Ajuda</h3>
 </div>
 
 <div class="container">
-    @for (os of operatingSystems; track $index) {
-        <h2>{{ os }}</h2>
-        <p>{{ VIDEOS[os].description }}</p>
-        <iframe class="video" [src]="VIDEOS[os].videoEmbedUrl | sanitize" title="{{os}} - TotFet" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <p-selectbutton
+    [options]="devices"
+    [(ngModel)]="device"
+    [allowEmpty]="false"
+    ariaLabel="Dispositiu"
+    fluid
+  />
+
+  <div class="scenes" [class.computers]="!isPhone(device)">
+    @for (scene of scenes; track scene.name) {
+      <section>
+        <h4><app-icon [name]="scene.icon" /> {{ scene.title }}</h4>
+        <app-help-scene [scene]="scene.name" [device]="device" />
+      </section>
     }
+  </div>
 </div>
