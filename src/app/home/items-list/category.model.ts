@@ -7,6 +7,8 @@ export interface Category {
   name: string;
   /** The name of a Material Symbol. */
   icon?: string | null;
+  /** Like `#4ade80`. Missing in older backends. */
+  color?: string;
 }
 
 /** A run of cards. The heading is absent when the list is shown flat. */
@@ -14,6 +16,7 @@ export interface ItemGroup {
   id: number | null;
   title?: string;
   icon?: string | null;
+  color?: string;
   items: Item[];
 }
 
@@ -31,6 +34,7 @@ export function groupItems(items: Item[], categories: Category[]): ItemGroup[] {
       id: category.id,
       title: category.name,
       icon: category.icon,
+      color: category.color,
       items: items.filter((item) => item.categoryId === category.id),
     }))
     .filter((group) => group.items.length > 0);

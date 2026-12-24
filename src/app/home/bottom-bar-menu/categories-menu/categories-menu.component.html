@@ -12,7 +12,7 @@
 <div class="rows">
   @for (category of categories | async; track category.id) {
     <div class="row">
-      @if (editingId === category.id) {
+      @if (isAdmin && editingId === category.id) {
         <p-button
           [text]="true"
           severity="secondary"
@@ -28,6 +28,12 @@
           [maxlength]="maxLength"
           [(ngModel)]="editingName"
           (keydown.enter)="save(category)"
+        />
+        <input
+          type="color"
+          class="color"
+          aria-label="Color de la categoria"
+          [(ngModel)]="editingColor"
         />
         <p-button
           [text]="true"
@@ -48,22 +54,24 @@
       } @else {
         <app-icon [name]="category.icon" />
         <span class="name">{{ category.name }}</span>
-        <p-button
-          [text]="true"
-          [rounded]="true"
-          severity="secondary"
-          icon="pi pi-pencil"
-          [ariaLabel]="'Editar ' + category.name"
-          (onClick)="startEditing(category)"
-        />
-        <p-button
-          [text]="true"
-          [rounded]="true"
-          severity="danger"
-          icon="pi pi-trash"
-          [ariaLabel]="'Esborrar ' + category.name"
-          (onClick)="remove(category)"
-        />
+        @if (isAdmin) {
+          <p-button
+            [text]="true"
+            [rounded]="true"
+            severity="secondary"
+            icon="pi pi-pencil"
+            [ariaLabel]="'Editar ' + category.name"
+            (onClick)="startEditing(category)"
+          />
+          <p-button
+            [text]="true"
+            [rounded]="true"
+            severity="danger"
+            icon="pi pi-trash"
+            [ariaLabel]="'Esborrar ' + category.name"
+            (onClick)="remove(category)"
+          />
+        }
       }
     </div>
   } @empty {
@@ -71,23 +79,25 @@
   }
 </div>
 
-<div class="row">
-  <p-button
-    [text]="true"
-    severity="secondary"
-    ariaLabel="Triar la icona"
-    (onClick)="pickNewIcon()"
-  >
-    <app-icon [name]="newIcon ?? 'add_reaction'" />
-  </p-button>
-  <input
-    pInputText
-    class="name"
-    placeholder="Nova categoria"
-    aria-label="Nova categoria"
-    [maxlength]="maxLength"
-    [(ngModel)]="newName"
-    (keydown.enter)="add()"
-  />
-  <p-button label="Afegir" [disabled]="!newName.trim()" (onClick)="add()" />
-</div>
+@if (isAdmin) {
+  <div class="row">
+    <p-button
+      [text]="true"
+      severity="secondary"
+      ariaLabel="Triar la icona"
+      (onClick)="pickNewIcon()"
+    >
+      <app-icon [name]="newIcon ?? 'add_reaction'" />
+    </p-button>
+    <input
+      pInputText
+      class="name"
+      placeholder="Nova categoria"
+      aria-label="Nova categoria"
+      [maxlength]="maxLength"
+      [(ngModel)]="newName"
+      (keydown.enter)="add()"
+    />
+    <p-button label="Afegir" [disabled]="!newName.trim()" (onClick)="add()" />
+  </div>
+}

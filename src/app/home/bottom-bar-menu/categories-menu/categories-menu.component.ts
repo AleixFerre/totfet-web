@@ -7,6 +7,7 @@ import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { filter, switchMap } from 'rxjs';
+import { ListsService } from '../../../lists/lists.service';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { DeleteItemComponent } from '../../../shared/popup/delete-item/delete-item.component';
 import {
@@ -41,9 +42,15 @@ export class CategoriesMenuComponent {
   editingId?: number;
   editingName = '';
   editingIcon: string | null = null;
+  editingColor?: string;
+
+  get isAdmin(): boolean {
+    return this.lists.selected?.isAdmin ?? false;
+  }
 
   constructor(
     private itemsService: ItemsListService,
+    private lists: ListsService,
     private messageService: MessageService,
     private dialogService: DialogService
   ) {}
@@ -67,18 +74,24 @@ export class CategoriesMenuComponent {
     this.editingId = category.id;
     this.editingName = category.name;
     this.editingIcon = category.icon ?? null;
+    this.editingColor = category.color;
   }
 
   save(category: Category) {
     const name = this.editingName.trim();
     const icon = this.editingIcon;
-    if (name === category.name && icon === (category.icon ?? null)) {
+    const color = this.editingColor;
+    if (
+      name === category.name &&
+      icon === (category.icon ?? null) &&
+      color === category.color
+    ) {
       this.editingId = undefined;
       return;
     }
     if (!name || !this.checkAvailable(name, category.id)) return;
 
-    this.itemsService.updateCategory(category.id, name, icon).subscribe(() => {
+    this.itemsService.updateCategory(category.id, name, icon, color).subscribe(() => {
       this.editingId = undefined;
       this.success('Categoria actualitzada correctament');
     });

@@ -42,6 +42,11 @@ export class ItemsListService {
   public categories = this._categories.asObservable();
   public grouped = this._grouped.asObservable();
 
+  /** By the id of the category, for the amounts of its items. */
+  public categoryColors = this._categories.pipe(
+    map((all) => new Map(all.map((c) => [c.id as number | null, c.color]))),
+  );
+
   public items = combineLatest([
     this._items.asObservable(),
     this._search.asObservable(),
@@ -218,8 +223,13 @@ export class ItemsListService {
     );
   }
 
-  public updateCategory(id: number, name: string, icon: string | null): Observable<Category> {
-    return this.saveChange(this.http.put<Category>(`${url}/categories`, { id, name, icon })).pipe(
+  public updateCategory(
+    id: number,
+    name: string,
+    icon: string | null,
+    color?: string,
+  ): Observable<Category> {
+    return this.saveChange(this.http.put<Category>(`${url}/categories`, { id, name, icon, color })).pipe(
       this.applyToSameList((category) => {
         this._categories.next(
           sortCategories(

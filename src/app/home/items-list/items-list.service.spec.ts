@@ -95,19 +95,27 @@ describe('ItemsListService', () => {
     expect([items, categories]).toEqual([['paper'], ['paper-cat']]);
   });
 
-  it('saves the icon of a category', () => {
+  it('saves the icon and the color of a category', () => {
     lists.select(casa);
     answer('pa');
-    let icon: string | null | undefined;
-    service.openGroups.subscribe(([group]) => (icon = group?.icon));
+    let shown: unknown[] = [];
+    service.openGroups.subscribe(([group]) => (shown = [group?.icon, group?.color]));
+    let colors = new Map<number | null, string | undefined>();
+    service.categoryColors.subscribe((all) => (colors = all));
 
-    service.updateCategory(1, 'Forn', 'bakery_dining').subscribe();
+    service.updateCategory(1, 'Forn', 'bakery_dining', '#d9a066').subscribe();
     const request = backend.expectOne({ method: 'PUT', url: `${url}/categories` });
-    expect(request.request.body).toEqual({ id: 1, name: 'Forn', icon: 'bakery_dining' });
+    expect(request.request.body).toEqual({
+      id: 1,
+      name: 'Forn',
+      icon: 'bakery_dining',
+      color: '#d9a066',
+    });
     service.editItem({ id: 1, categoryId: 1 }).subscribe();
     backend.expectOne({ method: 'PUT', url: `${url}/items` }).flush({ ...item(1, 'pa'), categoryId: 1 });
-    request.flush({ id: 1, name: 'Forn', icon: 'bakery_dining' });
+    request.flush({ id: 1, name: 'Forn', icon: 'bakery_dining', color: '#d9a066' });
 
-    expect(icon).toBe('bakery_dining');
+    expect(shown).toEqual(['bakery_dining', '#d9a066']);
+    expect(colors.get(1)).toBe('#d9a066');
   });
 });

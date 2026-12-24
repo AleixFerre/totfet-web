@@ -1,5 +1,9 @@
 <div class="card" [class.actions-on-focus]="actionsOnFocus">
-  <span class="amount">{{ item.amount }}</span>
+  <span
+    class="amount"
+    [style.background-color]="color"
+    [style.color]="color && textColorOn(color)"
+  >{{ item.amount }}</span>
   <span class="name">{{ item.name }}</span>
   @for (action of actions; track action) {
     <p-button

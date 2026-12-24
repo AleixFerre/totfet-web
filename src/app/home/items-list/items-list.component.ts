@@ -19,6 +19,7 @@ import { Item } from './items.model';
 })
 export class ItemsListComponent {
   groups: Observable<ItemGroup[]> = this.itemsService.openGroups;
+  categoryColors = this.itemsService.categoryColors;
 
   readonly CardAction = CardAction;
   readonly CardActions = [CardAction.ShoppingCart];

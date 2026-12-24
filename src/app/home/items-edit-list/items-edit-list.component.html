@@ -1,9 +1,10 @@
+@let colors = categoryColors | async;
 @if (openItems | async; as items) {
   <h4 class="title">Per comprar ({{ (openItems | async)?.length }})</h4>
 
   @for (group of openGroups | async; track group.id) {
     @if (group.title) {
-      <h4 class="group-title">
+      <h4 class="group-title" [style.color]="group.color">
         @if (group.icon) {
           <app-icon [name]="group.icon" />
         }
@@ -11,7 +12,7 @@
       </h4>
     }
     @for (item of group.items; track item.id) {
-      <app-card [item]="item" [actions]="CardActions" (onClick)="manageItemClicked(item, $event)"></app-card>
+      <app-card [item]="item" [color]="colors?.get(item.categoryId)" [actions]="CardActions" (onClick)="manageItemClicked(item, $event)"></app-card>
     }
   } @empty {
     <p class="label">No hi ha res per comprar</p>
@@ -35,7 +36,7 @@
   </div>
 
   @for (item of closedItems | async; track item.id) {
-    <app-card [item]="item" [actions]="CardActions" (onClick)="manageItemClicked(item, $event)"></app-card>
+    <app-card [item]="item" [color]="colors?.get(item.categoryId)" [actions]="CardActions" (onClick)="manageItemClicked(item, $event)"></app-card>
   } @empty {
     <p class="label">No hi ha res comprat</p>
   }
