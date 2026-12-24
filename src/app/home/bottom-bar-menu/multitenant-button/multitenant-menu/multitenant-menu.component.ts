@@ -22,6 +22,7 @@ import { NotificationsService } from '../../../../notifications/notifications.se
 import { errorMessage } from '../../../../shared/http-errors';
 import { List } from '../../../../shared/list.model';
 import { LeaveListComponent } from '../../../../shared/popup/leave-list/leave-list.component';
+import { BackDialogService } from '../../../../shared/back/back-dialog.service';
 
 type View = 'lists' | 'create' | 'share' | 'manage';
 
@@ -36,7 +37,7 @@ type View = 'lists' | 'create' | 'share' | 'manage';
         ManageListComponent,
         ShareListComponent,
     ],
-    providers: [DialogService],
+    providers: [{ provide: DialogService, useClass: BackDialogService }],
     templateUrl: './multitenant-menu.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './multitenant-menu.component.scss'

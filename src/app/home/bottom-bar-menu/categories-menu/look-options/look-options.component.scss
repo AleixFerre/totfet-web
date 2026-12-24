@@ -1,0 +1,114 @@
+:host {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding-block: 0.5rem 1rem;
+}
+
+.content {
+  min-height: 0;
+}
+
+:host(.unfold) {
+  animation: unfold 250ms ease-out;
+}
+
+:host(.fold) {
+  animation: unfold 200ms ease-in reverse forwards;
+  pointer-events: none;
+}
+
+:host(.unfold),
+:host(.fold) {
+  .content {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+  }
+}
+
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+
+button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--p-content-hover-background);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 1px;
+  }
+}
+
+h4 {
+  margin: 0 0 0.5rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.375rem;
+  max-width: 22rem;
+
+  & + h4 {
+    margin-top: 0.875rem;
+  }
+}
+
+.tile,
+.color {
+  aspect-ratio: 1;
+}
+
+.tile app-icon {
+  font-size: 1.25rem;
+}
+
+.none {
+  color: var(--p-text-muted-color);
+}
+
+.current,
+.current:focus-visible {
+  outline: 2px solid var(--p-text-color);
+  outline-offset: 0;
+}
+
+// The whole cell can be tapped, not only the circle.
+.color,
+.color:hover {
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.color::before {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.color.current {
+  outline-offset: -2px;
+}

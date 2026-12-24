@@ -163,6 +163,25 @@ h3 {
 // service-created overlay), outside every component's emulated encapsulation.
 // This sheet is the only place they can be reached from.
 
+// The page doesn't scroll behind an open drawer or dialog. The space of its
+// scrollbar is kept, so that nothing moves sideways when it goes away.
+html {
+  scrollbar-gutter: stable;
+
+  &:has(.p-overlay-mask:not(.p-overlay-mask-leave-active)) {
+    overflow: hidden;
+  }
+}
+
+// Neither by dragging the dark part while the keyboard is open.
+.p-drawer-mask {
+  touch-action: none;
+}
+
+.p-drawer-content {
+  overscroll-behavior: contain;
+}
+
 // A bottom drawer spanning the full width is right on a phone and absurd on a
 // desktop, so it gets the same reading column as the content behind it.
 // `.p-drawer-bottom` ships `left: 0; width: 100%`, so pinning `right: 0` and
@@ -174,8 +193,11 @@ h3 {
   margin-inline: auto;
   // It is anchored to the bottom, so anything taller than the screen would lose
   // its top, close button included. With a limit its content scrolls instead.
-  max-height: 100vh;
-  max-height: 100dvh;
+  // Without the keyboard, it also leaves a strip of the page to tap to close it.
+  max-height: 90vh;
+  max-height: calc(100dvh - max(var(--keyboard-height, 0px), 4rem));
+  // Above the keyboard, so that its buttons can be reached while writing.
+  bottom: var(--keyboard-height, 0px);
   // Keeps the last row of buttons clear of the iOS home indicator.
   padding-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -191,6 +213,8 @@ h3 {
 // wider than the screen with no way to scroll to its buttons.
 .p-dialog {
   max-width: calc(100vw - 2 * var(--app-gutter));
+  // Its content scrolls when the keyboard leaves too little room.
+  max-height: calc(90dvh - var(--keyboard-height, 0px));
 }
 
 // The titles hold names that may be a single 50-character word.

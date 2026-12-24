@@ -1,8 +1,9 @@
-const USE_PROD = true;
+import { isDevMode } from '@angular/core';
 
-export const url = USE_PROD
-  ? 'https://tot-fet-backend-production.up.railway.app'
-  : 'http://localhost:3000';
+/** `ng serve` uses the local server, and the published app the real one. */
+export const url = isDevMode()
+  ? 'http://localhost:3000'
+  : 'https://tot-fet-backend-production.up.railway.app';
 
 /** Tells the server which changes come from here, so it doesn't announce them back. */
 export const CLIENT_ID = crypto.randomUUID();

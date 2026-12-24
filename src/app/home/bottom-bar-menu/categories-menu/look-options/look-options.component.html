@@ -1,0 +1,42 @@
+<div class="content">
+  <h4>Icona</h4>
+  <div class="grid">
+    <button
+      type="button"
+      class="tile none"
+      aria-label="Cap icona"
+      [class.current]="look().icon === null"
+      [attr.aria-pressed]="look().icon === null"
+      (click)="pick({ icon: null })"
+    >
+      <app-icon name="block" />
+    </button>
+    @for (icon of icons(); track icon) {
+      <button
+        type="button"
+        class="tile"
+        [class.current]="icon === look().icon"
+        [attr.aria-label]="icon"
+        [attr.aria-pressed]="icon === look().icon"
+        (click)="pick({ icon })"
+      >
+        <app-icon [name]="icon" />
+      </button>
+    }
+  </div>
+
+  <h4>Color</h4>
+  <div class="grid">
+    @for (color of colors(); track color) {
+      <button
+        type="button"
+        class="color"
+        [class.current]="color === look().color"
+        [style.color]="color"
+        [attr.aria-label]="'Color ' + color"
+        [attr.aria-pressed]="color === look().color"
+        (click)="pick({ color })"
+      ></button>
+    }
+  </div>
+</div>

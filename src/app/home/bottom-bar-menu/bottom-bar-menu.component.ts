@@ -5,10 +5,12 @@ import { NewItemComponent } from '../items-edit-list/new-item/new-item.component
 import { CategoriesMenuComponent } from './categories-menu/categories-menu.component';
 import { MultitenantButtonComponent } from './multitenant-button/multitenant-button.component';
 import { SearchBarComponent } from './search-bar/search-bar.component';
+import { DrawerBackDirective } from '../../shared/back/drawer-back.directive';
 
 @Component({
     selector: 'app-bottom-bar-menu',
     imports: [
+        DrawerBackDirective,
         DrawerModule,
         ButtonModule,
         SearchBarComponent,

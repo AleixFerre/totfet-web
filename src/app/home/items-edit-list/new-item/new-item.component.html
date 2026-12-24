@@ -51,24 +51,26 @@
       />
       <label for="amount">Quantitat</label>
     </p-floatlabel>
-    @if (amount.touched) {
-      @if (amount.hasError('required')) {
-        <p-message severity="error" variant="simple" size="small">
-          La <b>quantitat</b> és obligatoria
-        </p-message>
-      } @else if (amount.hasError('min')) {
-        <p-message severity="error" variant="simple" size="small">
-          La <b>quantitat</b> ha de ser com a mínim 1
-        </p-message>
-      } @else if (amount.hasError('max')) {
-        <p-message severity="error" variant="simple" size="small">
-          La <b>quantitat</b> ha de ser menor de 100
-        </p-message>
-      } @else if (amount.hasError('pattern')) {
-        <p-message severity="error" variant="simple" size="small">
-          La <b>quantitat</b> no pot tenir decimals
-        </p-message>
-      }
+    @if (amount.touched && amount.invalid) {
+      <div class="subscript">
+        @if (amount.hasError('required')) {
+          <p-message severity="error" variant="simple" size="small">
+            La <b>quantitat</b> és obligatoria
+          </p-message>
+        } @else if (amount.hasError('min')) {
+          <p-message severity="error" variant="simple" size="small">
+            La <b>quantitat</b> ha de ser com a mínim 1
+          </p-message>
+        } @else if (amount.hasError('max')) {
+          <p-message severity="error" variant="simple" size="small">
+            La <b>quantitat</b> ha de ser menor de 100
+          </p-message>
+        } @else if (amount.hasError('pattern')) {
+          <p-message severity="error" variant="simple" size="small">
+            La <b>quantitat</b> no pot tenir decimals
+          </p-message>
+        }
+      </div>
     }
   </div>
 

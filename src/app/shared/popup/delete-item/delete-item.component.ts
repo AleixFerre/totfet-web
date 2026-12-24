@@ -1,11 +1,15 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AutoFocusModule } from '@openng/optimus-ui/autofocus';
 import { ButtonModule } from '@openng/optimus-ui/button';
-import { DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
+import {
+  DynamicDialogConfig,
+  DynamicDialogRef,
+} from '@openng/optimus-ui/dynamicdialog';
 
 /**
  * The item name that used to come in through MAT_DIALOG_DATA is now rendered by
- * the dialog's own `header`, set by the opener, so this component needs no data.
+ * the dialog's own `header`, set by the opener. What else is lost can come as
+ * the `consequence` of its data.
  */
 @Component({
     selector: 'app-delete-item',
@@ -15,7 +19,14 @@ import { DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
     styleUrl: './delete-item.component.scss'
 })
 export class DeleteItemComponent {
-  constructor(private dialogRef: DynamicDialogRef) {}
+  readonly consequence?: string;
+
+  constructor(
+    private dialogRef: DynamicDialogRef,
+    config: DynamicDialogConfig<{ consequence?: string }>
+  ) {
+    this.consequence = config.data?.consequence;
+  }
 
   onNoClick(): void {
     this.dialogRef.close(false);
