@@ -6,12 +6,6 @@
   <h1 class="title">Tot Fet</h1>
 
   <div class="content">
-    @if (isInvited) {
-      <p-message severity="info">
-        T'han convidat a una llista. Entra o crea un compte per unir-t'hi.
-      </p-message>
-    }
-
     <h2 class="subtitle">{{ isSigningUp ? 'Crear un compte' : 'Entrar' }}</h2>
 
     <app-credentials-form

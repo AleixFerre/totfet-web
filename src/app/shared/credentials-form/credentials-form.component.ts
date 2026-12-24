@@ -4,7 +4,6 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  OnInit,
   Output,
 } from '@angular/core';
 import {
@@ -28,7 +27,7 @@ export interface Credentials {
 /** The API's limit for both user and list names. */
 const NAME_MAX_LENGTH = 50;
 
-/** Name and password, for either a user or a list. */
+/** Name and password of a user. */
 @Component({
     selector: 'app-credentials-form',
     imports: [
@@ -43,16 +42,11 @@ const NAME_MAX_LENGTH = 50;
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './credentials-form.component.scss'
 })
-export class CredentialsFormComponent implements OnChanges, OnInit {
+export class CredentialsFormComponent implements OnChanges {
   /** Without a label the name isn't asked for, and comes out empty. */
   @Input() nameLabel?: string;
   @Input() nameAutocomplete = 'off';
   @Input() passwordLabel = 'Contrasenya';
-  @Input() initialPassword = '';
-  /**
-   * `new-password` is also right for the password of a list: it stops the
-   * browser from filling in the one of the user's account.
-   */
   @Input() passwordAutocomplete = 'new-password';
   /** Applies the rules for new passwords; existing ones may be shorter. */
   @Input() isNewPassword = false;
@@ -69,10 +63,6 @@ export class CredentialsFormComponent implements OnChanges, OnInit {
     name: new FormControl('', { nonNullable: true }),
     password: new FormControl('', { nonNullable: true }),
   });
-
-  ngOnInit() {
-    this.formGroup.controls.password.setValue(this.initialPassword);
-  }
 
   ngOnChanges() {
     const { name, password } = this.formGroup.controls;

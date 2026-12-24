@@ -1,8 +1,8 @@
 <input
   pInputText
   type="search"
-  placeholder="En anglès: egg, cake…"
-  aria-label="Cerca una icona pel nom en anglès"
+  placeholder="Buscar"
+  aria-label="Buscar una icona"
   autocapitalize="off"
   fluid
   [ngModel]="search()"
@@ -26,7 +26,7 @@
     </div>
   </cdk-virtual-scroll-viewport>
 } @else {
-  <p class="label">No s'ha trobat cap icona. Els noms són en anglès.</p>
+  <p class="label">Cap resultat</p>
 }
 
 @if (current) {

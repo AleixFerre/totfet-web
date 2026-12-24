@@ -1,7 +1,4 @@
 @if (groups | async; as groups) {
-  @if (showSwipeHint && groups.length > 0) {
-    <p class="label">Llisca un producte cap a un costat per marcar-lo com a comprat</p>
-  }
   @for (group of groups; track group.id) {
     @if (group.title) {
       <h4 class="group-title">
