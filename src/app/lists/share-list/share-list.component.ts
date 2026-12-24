@@ -25,7 +25,7 @@ import { ListsService } from '../lists.service';
 export class ShareListComponent implements OnInit {
   @Input({ required: true }) list!: List;
 
-  /** Never shown as text, because it carries the code of the list. */
+  /** Never shown as text, because it carries the code of the invitation. */
   link = '';
   error?: string;
   /** One square of the SVG path per dark module of the code. */
@@ -45,7 +45,7 @@ export class ShareListComponent implements OnInit {
 
   load() {
     this.error = undefined;
-    this.lists.invitation(this.list).subscribe({
+    this.lists.invite(this.list).subscribe({
       next: ({ code }) => this.show(invitationUrl(this.list, code)),
       error: (err: HttpErrorResponse) => (this.error = errorMessage(err)),
     });

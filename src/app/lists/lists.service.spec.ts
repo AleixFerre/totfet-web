@@ -57,6 +57,15 @@ describe('ListsService', () => {
     expect(lists.selected).toEqual(feina);
   });
 
+  it('creates an invitation every time it is asked for', () => {
+    const next = vi.fn();
+    lists.invite(casa).subscribe(next);
+    backend
+      .expectOne({ method: 'POST', url: `${url}/lists/1/invitations` })
+      .flush({ id: 1, code: 'c' });
+    expect(next).toHaveBeenCalledWith({ id: 1, code: 'c' });
+  });
+
   it('selects another list after leaving the selected one', () => {
     lists.load();
     backend.expectOne(LISTS).flush([casa, feina]);
