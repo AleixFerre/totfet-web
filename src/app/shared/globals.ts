@@ -15,7 +15,12 @@ export const LOCAL_STORAGE_KEYS = {
 };
 
 /** No longer used, and some held list passwords in plain text. */
-export const OLD_LOCAL_STORAGE_KEYS = ['Authorization', 'lists', 'swipe-learned'];
+export const OLD_LOCAL_STORAGE_KEYS = [
+  'Authorization',
+  'lists',
+  'list-passwords',
+  'swipe-learned',
+];
 
 /** Limits the API sets on new passwords, for both users and lists. */
 export const PASSWORD_MIN_LENGTH = 8;
