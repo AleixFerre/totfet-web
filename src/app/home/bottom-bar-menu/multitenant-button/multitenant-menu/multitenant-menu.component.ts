@@ -98,7 +98,6 @@ export class MultitenantMenuComponent {
         this.messageService.add({
           severity: 'success',
           detail: `Has sortit de la llista "${list.name}"`,
-          life: 5000,
         });
       });
   }

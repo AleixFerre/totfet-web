@@ -143,6 +143,6 @@ export class CategoriesMenuComponent {
   }
 
   private success(detail: string) {
-    this.messageService.add({ severity: 'success', detail, life: 5000 });
+    this.messageService.add({ severity: 'success', detail });
   }
 }

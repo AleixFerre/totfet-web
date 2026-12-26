@@ -123,7 +123,6 @@ export class NewItemComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           detail: 'Compra actualitzada correctament',
-          life: 5000,
         });
       });
     this.done.emit();
@@ -136,7 +135,6 @@ export class NewItemComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           detail: 'Compra afegida correctament',
-          life: 5000,
         });
       });
 

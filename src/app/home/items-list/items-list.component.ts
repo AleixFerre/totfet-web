@@ -27,20 +27,13 @@ export class ItemsListComponent {
     [CardAction.Edit]: () => {},
     [CardAction.Delete]: () => {},
     [CardAction.ShoppingCart]: (item: Item) => {
-      this.itemsService.closeItem(item.id).subscribe({
-        next: () =>
-          this.messageService.add({
-            severity: 'success',
-            detail: 'Compra tancada correctament',
-            life: 5000,
-          }),
-        error: () =>
-          this.messageService.add({
-            severity: 'error',
-            detail: 'Error al tancar la compra',
-            life: 5000,
-          }),
-      });
+      // The interceptor shows the error.
+      this.itemsService.closeItem(item.id).subscribe(() =>
+        this.messageService.add({
+          severity: 'success',
+          detail: 'Compra tancada correctament',
+        })
+      );
     },
   };
 

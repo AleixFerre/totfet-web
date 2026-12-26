@@ -78,7 +78,6 @@ export class ManageListComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           detail: `Ara la llista es diu "${list.name}"`,
-          life: 5000,
         });
       },
       error: (err: HttpErrorResponse) => {
