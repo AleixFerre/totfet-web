@@ -54,7 +54,6 @@ export class CreateListComponent {
         this.messageService.add({
           severity: 'success',
           detail: `Llista "${list.name}" creada correctament`,
-          life: 5000,
         });
         this.done.emit();
       },

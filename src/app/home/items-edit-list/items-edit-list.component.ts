@@ -70,7 +70,6 @@ export class ItemsEditListComponent {
           this.messageService.add({
             severity: 'success',
             detail: `${item.name} esborrat correctament`,
-            life: 5000,
           });
         });
     },
@@ -116,7 +115,6 @@ export class ItemsEditListComponent {
         this.messageService.add({
           severity: 'success',
           detail: 'Compres tancades esborrades correctament',
-          life: 5000,
         });
       });
   }

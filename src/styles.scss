@@ -223,22 +223,68 @@ html {
   overflow-wrap: anywhere;
 }
 
-// Aura's toast is a fixed 25rem (400px) — wider than most phones.
+// A small pill over the title of the page. Only the latest message is shown, so
+// that several in a row don't pile up, and taps go through to what is behind.
 .p-toast {
+  top: calc(0.5rem + env(safe-area-inset-top, 0px)) !important; // Inline in Optimus.
+  display: grid;
+  justify-items: center;
+  width: max-content;
   max-width: calc(100vw - 2 * var(--app-gutter));
+  pointer-events: none;
 
-  // Laid out for a title above the text, which this app never sets: the empty
-  // title pushed the text below the icon and the close button.
-  .p-toast-summary {
-    display: none;
+  // Below the notice of a new version, which has a button.
+  app-root:has(.update) & {
+    top: calc(4.5rem + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  p-toastitem {
+    grid-area: 1 / 1;
+
+    // Not `display: none`: they are removed when their animation ends.
+    &:not(:last-child) {
+      visibility: hidden;
+    }
+  }
+
+  .p-toast-message {
+    margin: 0;
+    background: var(--p-content-background);
+    border-radius: 2rem;
   }
 
   .p-toast-message-content {
     align-items: center;
+    padding: 0.375rem 0.875rem;
   }
 
-  .p-toast-close-button {
-    margin-block: 0;
+  .p-toast-detail {
+    font-size: 0.8125rem;
+  }
+
+  // This app never sets a title, and the messages go away by themselves.
+  .p-toast-summary,
+  .p-toast-message-content > :has(.p-toast-close-button) {
+    display: none;
+  }
+
+  .p-toast-message-enter-active {
+    animation: toast-fade 150ms ease-out;
+  }
+
+  .p-toast-message-leave-active {
+    animation: toast-fade 150ms ease-in reverse;
+  }
+
+  // Takes the place of the previous one without blinking.
+  p-toastitem:not(:only-child) .p-toast-message-enter-active {
+    animation: none;
+  }
+}
+
+@keyframes toast-fade {
+  from {
+    opacity: 0;
   }
 }
 

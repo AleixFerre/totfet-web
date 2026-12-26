@@ -66,7 +66,6 @@ export class ShareListComponent implements OnInit {
       this.messageService.add({
         severity: 'success',
         detail: 'Enllaç copiat',
-        life: 3000,
       });
     } catch {
       this.messageService.add({
